@@ -1,0 +1,21 @@
+ M CMakeLists.txt
+ M qml/Main.qml
+ M qml/SettingsWindow.qml
+ M src/main.cpp
+?? CMakeLists.txt.before-wifi
+?? git-state.txt
+?? qml/SettingsWindow.qml.before-bt-fix
+?? qml/SettingsWindow.qml.before-network-ui
+?? qml/SettingsWindow.qml.before-wifi
+?? qml/SoftwareInstaller.qml
+?? src/BluetoothManager.cpp
+?? src/BluetoothManager.h
+?? src/PackageInstaller.cpp
+?? src/PackageInstaller.h
+?? src/WifiManager.cpp
+?? src/WifiManager.h
+
+467fb33 Save backup files and CMakeLists updates
+24f67fb Build Celestial Desktop monitoring and settings
+64ac234 Add initial Celestial Desktop application launcher
+5a9528f Initial commit
