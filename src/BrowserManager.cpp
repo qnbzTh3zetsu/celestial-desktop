@@ -23,9 +23,44 @@ BrowserManager::BrowserManager(
 ) : QObject(parent)
 {
     load();
+    attachProfile(profile);
+}
 
+QQuickWebEngineProfile *BrowserManager::ensureProfile()
+{
+    if (m_profile)
+        return m_profile;
+
+    const QString browserData =
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/Browser";
+    const QString browserCache =
+        QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/Browser";
+    const QString downloadPath =
+        QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+
+    QDir().mkpath(browserData);
+    QDir().mkpath(browserCache);
+    QDir().mkpath(downloadPath);
+
+    m_profile = new QQuickWebEngineProfile("CelestialBrowser", this);
+    m_profile->setPersistentStoragePath(browserData);
+    m_profile->setCachePath(browserCache);
+    m_profile->setHttpCacheType(QQuickWebEngineProfile::DiskHttpCache);
+    m_profile->setPersistentCookiesPolicy(QQuickWebEngineProfile::AllowPersistentCookies);
+    m_profile->setPersistentPermissionsPolicy(
+        QQuickWebEngineProfile::PersistentPermissionsPolicy::StoreOnDisk
+    );
+    m_profile->setDownloadPath(downloadPath);
+
+    attachProfile(m_profile);
+    return m_profile;
+}
+
+void BrowserManager::attachProfile(QQuickWebEngineProfile *profile)
+{
     if (!profile)
         return;
+    m_profile = profile;
 
     connect(
         profile,

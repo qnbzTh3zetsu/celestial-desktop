@@ -35,38 +35,7 @@ int main(int argc, char *argv[])
     FileManager fileManager(&app);
     TerminalManager terminalManager(&app);
 
-    const QString browserData =
-        QStandardPaths::writableLocation(
-            QStandardPaths::AppDataLocation
-        ) + "/Browser";
-    const QString browserCache =
-        QStandardPaths::writableLocation(
-            QStandardPaths::CacheLocation
-        ) + "/Browser";
-    const QString downloadPath =
-        QStandardPaths::writableLocation(
-            QStandardPaths::DownloadLocation
-        );
-
-    QDir().mkpath(browserData);
-    QDir().mkpath(browserCache);
-    QDir().mkpath(downloadPath);
-
-    QQuickWebEngineProfile browserProfile("CelestialBrowser", &app);
-    browserProfile.setPersistentStoragePath(browserData);
-    browserProfile.setCachePath(browserCache);
-    browserProfile.setHttpCacheType(
-        QQuickWebEngineProfile::DiskHttpCache
-    );
-    browserProfile.setPersistentCookiesPolicy(
-        QQuickWebEngineProfile::AllowPersistentCookies
-    );
-    browserProfile.setPersistentPermissionsPolicy(
-        QQuickWebEngineProfile::PersistentPermissionsPolicy::StoreOnDisk
-    );
-    browserProfile.setDownloadPath(downloadPath);
-
-    BrowserManager browserManager(&app, &browserProfile);
+    BrowserManager browserManager(&app);
     SystemUpdateManager systemUpdateManager(&app);
     SecurityScanner securityScanner(&app);
     NotificationManager notificationManager(&app);
@@ -153,10 +122,6 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(
         "systemInstallerBackend",
         &systemInstallerBackend
-    );
-    engine.rootContext()->setContextProperty(
-        "browserProfile",
-        &browserProfile
     );
 
     engine.loadFromModule("Celestial", "Main");

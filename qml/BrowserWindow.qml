@@ -99,7 +99,7 @@ Window {
         WebEngineView {
             property int tabId: -1
 
-            profile: browserProfile
+            profile: browserManager.ensureProfile()
             url: "about:blank"
             backgroundColor: "#0C0912"
 

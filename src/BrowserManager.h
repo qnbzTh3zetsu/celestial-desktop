@@ -3,8 +3,7 @@
 #include <QObject>
 #include <QString>
 #include <QVariantList>
-
-class QQuickWebEngineProfile;
+#include <QtWebEngineQuick/QQuickWebEngineProfile>
 
 class BrowserManager : public QObject
 {
@@ -30,6 +29,7 @@ public:
     Q_INVOKABLE void recordHistory(const QString &title, const QString &url);
     Q_INVOKABLE void clearHistory();
     Q_INVOKABLE void clearDownloads();
+    Q_INVOKABLE QQuickWebEngineProfile *ensureProfile();
 
 signals:
     void bookmarksChanged();
@@ -37,6 +37,7 @@ signals:
     void downloadsChanged();
 
 private:
+    void attachProfile(QQuickWebEngineProfile *profile);
     void load();
     void saveBookmarks();
     void saveHistory();
@@ -47,4 +48,5 @@ private:
     QVariantList m_bookmarks;
     QVariantList m_history;
     QVariantList m_downloads;
+    QQuickWebEngineProfile *m_profile = nullptr;
 };
