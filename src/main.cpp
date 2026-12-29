@@ -123,6 +123,11 @@ int main(int argc, char *argv[])
         "systemInstallerBackend",
         &systemInstallerBackend
     );
+    const bool openInstallerOnBoot = app.arguments().contains(QStringLiteral("--installer"));
+    engine.rootContext()->setContextProperty(
+        "openInstallerOnBoot",
+        openInstallerOnBoot
+    );
 
     engine.loadFromModule("Celestial", "Main");
 
