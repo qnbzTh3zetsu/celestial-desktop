@@ -6,15 +6,13 @@ Rectangle {
     id: panel
 
     property bool open: false
-    property bool findOtherDevicesOpen: false
+    property bool nearbyBoxOpen: false
     property bool pairingConfirmationOpen: false
     property bool forgetConfirmationOpen: false
     property var selectedDevice: ({})
 
-    function visibleDevices() {
+    function savedDevices() {
         var list = bluetoothManager.devices || []
-        if (findOtherDevicesOpen || bluetoothManager.discovering)
-            return list
         var saved = []
         for (var i = 0; i < list.length; i++) {
             if (list[i].paired)
@@ -23,11 +21,21 @@ Rectangle {
         return saved
     }
 
+    function nearbyDevices() {
+        var list = bluetoothManager.devices || []
+        var found = []
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].paired)
+                found.push(list[i])
+        }
+        return found
+    }
+
     onOpenChanged: {
         if (!open) {
-            if (bluetoothManager.discovering)
+            if (nearbyBoxOpen)
                 bluetoothManager.stopDiscovery()
-            findOtherDevicesOpen = false
+            nearbyBoxOpen = false
             pairingConfirmationOpen = false
             forgetConfirmationOpen = false
         }
@@ -35,7 +43,7 @@ Rectangle {
 
     visible: open
     width: 360
-    height: 440
+    height: 450
     radius: 26
     gradient: Gradient {
         GradientStop { position: 0.0; color: "#D82A2048" }
@@ -77,19 +85,49 @@ Rectangle {
                 checked: bluetoothManager.bluetoothEnabled
                 onToggled: {
                     if (!checked) {
-                        if (bluetoothManager.discovering)
+                        if (nearbyBoxOpen)
                             bluetoothManager.stopDiscovery()
-                        findOtherDevicesOpen = false
+                        nearbyBoxOpen = false
                     }
                     bluetoothManager.setBluetoothEnabled(checked)
                 }
             }
         }
 
+        // Top Search Button (above paired devices)
+        Button {
+            id: searchNearbyButton
+            Layout.fillWidth: true
+            Layout.preferredHeight: 38
+            enabled: bluetoothManager.bluetoothEnabled && bluetoothManager.adapterAvailable
+            text: "Search for nearby devices"
+            onClicked: {
+                panel.nearbyBoxOpen = true
+                bluetoothManager.startDiscovery()
+            }
+            background: Rectangle {
+                radius: 12
+                color: searchNearbyButton.enabled
+                       ? (searchNearbyButton.down ? "#7456A5" : "#5A3F83")
+                       : "#332F43"
+                border.width: 1
+                border.color: searchNearbyButton.enabled ? "#A5C6A9FF" : "#4C465F"
+            }
+            contentItem: Text {
+                text: searchNearbyButton.text
+                color: searchNearbyButton.enabled ? "#F4EFFD" : "#777187"
+                font.pixelSize: 12
+                font.bold: true
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
         Rectangle {
             visible: bluetoothManager.lastError.length > 0
+                     && bluetoothManager.lastError.indexOf("No discovery started") === -1
             Layout.fillWidth: true
-            Layout.preferredHeight: 40
+            Layout.preferredHeight: 38
             radius: 10
             color: "#55344F"
             border.width: 1
@@ -105,69 +143,27 @@ Rectangle {
             }
         }
 
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 54
-            radius: 14
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: bluetoothManager.discovering ? "#805C477F" : "#60402D5C" }
-                GradientStop { position: 1.0; color: bluetoothManager.discovering ? "#503B315F" : "#30251D45" }
-            }
-            border.width: 1
-            border.color: "#806F9FCC"
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 8
-                Rectangle {
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: bluetoothManager.discovering ? "#93E7C4" : bluetoothManager.bluetoothEnabled ? "#C7B4FF" : "#AAA5BD"
-                }
-                Text {
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    text: !bluetoothManager.adapterAvailable ? "Bluetooth adapter unavailable"
-                          : bluetoothManager.busy ? "Bluetooth operation in progress"
-                          : !bluetoothManager.bluetoothEnabled ? "Bluetooth disabled"
-                          : bluetoothManager.discovering ? "Searching for nearby devices…"
-                          : findOtherDevicesOpen ? "Showing nearby devices"
-                          : "Saved devices"
-                    color: "#DDD5EE"
-                    font.pixelSize: 12
-                }
-                Button {
-                    text: bluetoothManager.discovering ? "Stop" : "Find other devices"
-                    font.pixelSize: 11
-                    leftPadding: 10
-                    rightPadding: 10
-                    enabled: bluetoothManager.bluetoothEnabled && bluetoothManager.adapterAvailable
-                    onClicked: {
-                        if (bluetoothManager.discovering) {
-                            bluetoothManager.stopDiscovery()
-                        } else {
-                            findOtherDevicesOpen = true
-                            bluetoothManager.startDiscovery()
-                        }
-                    }
-                }
-            }
+        Text {
+            visible: savedListView.count > 0
+            text: "Paired devices"
+            color: "#CFC7DF"
+            font.pixelSize: 11
+            font.bold: true
         }
 
+        // Saved / Paired Devices
         ListView {
-            id: deviceListView
+            id: savedListView
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             spacing: 8
-            model: panel.visibleDevices()
+            model: panel.savedDevices()
 
             delegate: Rectangle {
                 required property var modelData
                 width: ListView.view.width
-                height: 82
+                height: 94
                 radius: 14
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: modelData.connected ? "#805C477F" : "#60402D5C" }
@@ -179,44 +175,49 @@ Rectangle {
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 10
+                    spacing: 4
                     Text {
                         text: modelData.name || "Unknown device"
                         color: "#F1ECFF"
                         font.pixelSize: 13
                         font.bold: true
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
                     }
                     Text {
                         text: bluetoothManager.deviceBusy(modelData.path) ? "Bluetooth operation in progress"
                               : modelData.connected ? "Connected"
-                              : modelData.paired ? "Paired · Disconnected"
-                              : "Available"
+                              : "Paired · Disconnected"
                         color: modelData.connected ? "#93E7C4" : "#AAA5BD"
                         font.pixelSize: 10
                     }
                     RowLayout {
                         Layout.fillWidth: true
+                        spacing: 8
                         Button {
-                            visible: !modelData.paired
-                            text: bluetoothManager.deviceBusy(modelData.path) ? "Pairing…" : "Pair"
-                            enabled: !bluetoothManager.deviceBusy(modelData.path)
-                            onClicked: {
-                                selectedDevice = modelData
-                                pairingConfirmationOpen = true
-                            }
-                        }
-                        Button {
-                            visible: modelData.paired && !modelData.connected
+                            visible: !modelData.connected
+                            implicitHeight: 28
+                            leftPadding: 12
+                            rightPadding: 12
                             text: "Connect"
+                            font.pixelSize: 11
                             onClicked: bluetoothManager.connectDevice(modelData.path)
                         }
                         Button {
                             visible: modelData.connected
+                            implicitHeight: 28
+                            leftPadding: 12
+                            rightPadding: 12
                             text: "Disconnect"
+                            font.pixelSize: 11
                             onClicked: bluetoothManager.disconnectDevice(modelData.path)
                         }
                         Button {
-                            visible: modelData.paired
+                            implicitHeight: 28
+                            leftPadding: 12
+                            rightPadding: 12
                             text: "Forget"
+                            font.pixelSize: 11
                             onClicked: {
                                 selectedDevice = modelData
                                 forgetConfirmationOpen = true
@@ -228,26 +229,17 @@ Rectangle {
 
             Text {
                 anchors.centerIn: parent
-                visible: deviceListView.count === 0
+                visible: savedListView.count === 0
                 text: !bluetoothManager.adapterAvailable ? "Bluetooth adapter unavailable"
                       : !bluetoothManager.bluetoothEnabled ? "Bluetooth is disabled"
-                      : bluetoothManager.discovering ? "Searching for devices…"
-                      : findOtherDevicesOpen ? "No nearby devices found"
-                      : "No paired devices yet"
+                      : "No paired devices"
                 color: "#AAA5BD"
+                font.pixelSize: 12
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Button {
-                visible: findOtherDevicesOpen && !bluetoothManager.discovering
-                text: "Hide other devices"
-                font.pixelSize: 11
-                leftPadding: 10
-                rightPadding: 10
-                onClicked: findOtherDevicesOpen = false
-            }
             Item { Layout.fillWidth: true }
             Button {
                 text: "Close"
@@ -256,19 +248,140 @@ Rectangle {
         }
     }
 
+    // Dedicated Overlay Box for Nearby Unpaired Devices
     Rectangle {
-        visible: pairingConfirmationOpen
+        visible: nearbyBoxOpen
         anchors.fill: parent
         radius: 26
-        color: "#F0181028"
-        z: 200
+        color: "#F5181028"
+        border.width: 1
+        border.color: "#A98BCEFF"
+        z: 150
+
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 22
-            spacing: 12
-            Text {
-                text: "Pair " + (selectedDevice.name || "device") + "?"
+            anchors.margins: 16
+            spacing: 10
 
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Rectangle {
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: bluetoothManager.discovering ? "#93E7C4" : "#AAA5BD"
+                }
+                Text {
+                    text: "Available devices"
+                    color: "#F1ECFF"
+                    font.pixelSize: 16
+                    font.bold: true
+                    Layout.fillWidth: true
+                }
+                Button {
+                    text: bluetoothManager.discovering ? "Stop" : "Scan again"
+                    font.pixelSize: 11
+                    leftPadding: 10
+                    rightPadding: 10
+                    onClicked: {
+                        if (bluetoothManager.discovering)
+                            bluetoothManager.stopDiscovery()
+                        else
+
+bluetoothManager.startDiscovery()
+}
+}
+}
+ListView {
+id: nearbyListView
+Layout.fillWidth: true
+Layout.fillHeight: true
+clip: true
+spacing: 8
+model: panel.nearbyBoxOpen ? panel.nearbyDevices() : []
+delegate: Rectangle {
+required property var modelData
+width: ListView.view.width
+height: 68
+radius: 14
+gradient: Gradient {
+GradientStop { position: 0.0; color: "#60402D5C" }
+GradientStop { position: 1.0; color: "#30251D45" }
+}
+border.width: 1
+border.color: "#806F9FCC"
+RowLayout {
+anchors.fill: parent
+anchors.margins: 10
+spacing: 8
+ColumnLayout {
+Layout.fillWidth: true
+spacing: 2
+Text {
+text: modelData.name || "Unknown device"
+color: "#F1ECFF"
+font.pixelSize: 13
+font.bold: true
+elide: Text.ElideRight
+Layout.fillWidth: true
+}
+Text {
+text: bluetoothManager.deviceBusy(modelData.path) ? "Pairing…" : "Ready to pair"
+color: "#AAA5BD"
+font.pixelSize: 10
+}
+}
+Button {
+implicitHeight: 30
+leftPadding: 12
+rightPadding: 12
+text: bluetoothManager.deviceBusy(modelData.path) ? "Pairing…" : "Pair"
+font.pixelSize: 11
+enabled: !bluetoothManager.deviceBusy(modelData.path)
+onClicked: {
+selectedDevice = modelData
+pairingConfirmationOpen = true
+}
+}
+}
+}
+Text {
+anchors.centerIn: parent
+visible: nearbyListView.count === 0
+text: bluetoothManager.discovering
+? "Searching for nearby devices…"
+: "No nearby devices found"
+color: "#AAA5BD"
+font.pixelSize: 12
+}
+}
+RowLayout {
+Layout.fillWidth: true
+Item { Layout.fillWidth: true }
+Button {
+text: "Back"
+onClicked: {
+if (bluetoothManager.discovering)
+bluetoothManager.stopDiscovery()
+panel.nearbyBoxOpen = false
+}
+}
+}
+}
+}
+Rectangle {
+visible: pairingConfirmationOpen
+anchors.fill: parent
+radius: 26
+color: "#F8181028"
+z: 200
+ColumnLayout {
+anchors.fill: parent
+anchors.margins: 22
+spacing: 12
+Text {
+text: "Pair " + (selectedDevice.name || "device") + "?"
 color: "#F1ECFF"
 font.pixelSize: 18
 font.bold: true
@@ -282,14 +395,6 @@ font.pixelSize: 12
 wrapMode: Text.WordWrap
 Layout.fillWidth: true
 }
-Text {
-visible: bluetoothManager.lastError.length > 0
-text: bluetoothManager.lastError
-color: "#D98BA7"
-font.pixelSize: 11
-wrapMode: Text.WordWrap
-Layout.fillWidth: true
-}
 Item { Layout.fillHeight: true }
 RowLayout {
 Layout.fillWidth: true
@@ -298,7 +403,11 @@ Button { text: "Cancel"; onClicked: pairingConfirmationOpen = false }
 Button {
 text: bluetoothManager.deviceBusy(selectedDevice.path) ? "Pairing…" : "Pair"
 enabled: !bluetoothManager.deviceBusy(selectedDevice.path)
-onClicked: bluetoothManager.pairDevice(selectedDevice.path)
+onClicked: {
+bluetoothManager.pairDevice(selectedDevice.path)
+pairingConfirmationOpen = false
+panel.nearbyBoxOpen = false
+}
 }
 }
 }
@@ -307,7 +416,7 @@ Rectangle {
 visible: forgetConfirmationOpen
 anchors.fill: parent
 radius: 26
-color: "#F0181028"
+color: "#F8181028"
 z: 200
 ColumnLayout {
 anchors.fill: parent

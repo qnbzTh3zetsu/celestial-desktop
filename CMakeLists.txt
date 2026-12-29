@@ -87,6 +87,28 @@ qt_add_qml_module(celestial-desktop
         qml/icons/celestial-bluetooth.svg
         qml/icons/celestial-notifications.svg
         qml/icons/celestial-calendar.svg
+        icons/Celestial-Dark/index.theme
+        icons/Celestial-Dark/places/256/folder.png
+        icons/Celestial-Dark/places/scalable/folder-desktop.svg
+        icons/Celestial-Dark/places/scalable/folder-documents.svg
+        icons/Celestial-Dark/places/scalable/folder-download.svg
+        icons/Celestial-Dark/places/scalable/folder-downloads.svg
+        icons/Celestial-Dark/places/scalable/folder-home.svg
+        icons/Celestial-Dark/places/scalable/folder-music.svg
+        icons/Celestial-Dark/places/scalable/folder-pictures.svg
+        icons/Celestial-Dark/places/scalable/folder-templates.svg
+        icons/Celestial-Dark/places/scalable/folder-videos.svg
+        icons/Celestial-Dark/places/scalable/user-desktop.svg
+        icons/Celestial-Dark/places/scalable/user-home.svg
+        icons/Celestial-Dark/mimetypes/scalable/application-octet-stream.svg
+        icons/Celestial-Dark/mimetypes/scalable/application-pdf.svg
+        icons/Celestial-Dark/mimetypes/scalable/application-x-executable.svg
+        icons/Celestial-Dark/mimetypes/scalable/application-zip.svg
+        icons/Celestial-Dark/mimetypes/scalable/audio-x-generic.svg
+        icons/Celestial-Dark/mimetypes/scalable/image-x-generic.svg
+        icons/Celestial-Dark/mimetypes/scalable/text-plain.svg
+        icons/Celestial-Dark/mimetypes/scalable/text-x-script.svg
+        icons/Celestial-Dark/mimetypes/scalable/video-x-generic.svg
 )
 
 install(

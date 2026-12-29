@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=Celestial-Dark
+Inherits=hicolor
+Directories=places/256,places/scalable,mimetypes/scalable
+
+[places/256]
+Context=Places
+Size=256
+Type=Scalable
+
+[places/scalable]
+Context=Places
+Size=64
+Type=Scalable
+
+[mimetypes/scalable]
+Context=MimeTypes
+Size=64
+Type=Scalable

@@ -23,6 +23,31 @@ Window {
     property bool deleteOpen: false
     property bool propertiesOpen: false
 
+    function celestialIconForEntry(e) {
+        if (!e) return "application-octet-stream"
+        var n = (e.name || "").toLowerCase(), p = e.path || ""
+        if (e.isDir) {
+            if (p === fileManager.location("home")) return "folder-home"
+            if (p === fileManager.location("desktop") || n === "desktop") return "folder-desktop"
+            if (p === fileManager.location("download") || n === "downloads") return "folder-downloads"
+            if (p === fileManager.location("documents") || n === "documents") return "folder-documents"
+            if (p === fileManager.location("pictures") || n === "pictures") return "folder-pictures"
+            if (p === fileManager.location("music") || n === "music") return "folder-music"
+            if (p === fileManager.location("movies") || n === "videos") return "folder-videos"
+            return "folder"
+        }
+        var dot = n.lastIndexOf("."), ext = dot >= 0 ? n.slice(dot + 1) : ""
+        if (ext === "pdf") return "application-pdf"
+        if (["txt","md","log","csv","ini","conf","cfg","toml","yaml","yml"].indexOf(ext) !== -1) return "text-plain"
+        if (["zip","tar","gz","xz","bz2","7z","rar","deb","iso"].indexOf(ext) !== -1) return "application-zip"
+        if (["cpp","hpp","c","h","qml","js","ts","py","rs","go","sh","json","xml","html","css","cmake"].indexOf(ext) !== -1) return "text-x-script"
+        if (["png","jpg","jpeg","webp","svg","gif","bmp","ico"].indexOf(ext) !== -1) return "image-x-generic"
+        if (["mp4","mkv","webm","avi","mov","flv"].indexOf(ext) !== -1) return "video-x-generic"
+        if (["mp3","wav","flac","ogg","m4a","aac"].indexOf(ext) !== -1) return "audio-x-generic"
+        if (["appimage","bin","run","exe"].indexOf(ext) !== -1) return "application-x-executable"
+        return "application-octet-stream"
+    }
+
     function openEntry(entry) {
         if (entry.isDir)
             fileManager.navigateTo(entry.path)
@@ -125,13 +150,13 @@ Window {
 
                     Repeater {
                         model: [
-                            { name: "Home", icon: "⌂", path: fileManager.location("home") },
-                            { name: "Desktop", icon: "▦", path: fileManager.location("desktop") },
-                            { name: "Documents", icon: "▤", path: fileManager.location("documents") },
-                            { name: "Downloads", icon: "↓", path: fileManager.location("download") },
-                            { name: "Pictures", icon: "◫", path: fileManager.location("pictures") },
-                            { name: "Music", icon: "♫", path: fileManager.location("music") },
-                            { name: "Videos", icon: "▶", path: fileManager.location("movies") }
+                            { name: "Home", icon: "folder-home", path: fileManager.location("home") },
+                            { name: "Desktop", icon: "folder-desktop", path: fileManager.location("desktop") },
+                            { name: "Documents", icon: "folder-documents", path: fileManager.location("documents") },
+                            { name: "Downloads", icon: "folder-downloads", path: fileManager.location("download") },
+                            { name: "Pictures", icon: "folder-pictures", path: fileManager.location("pictures") },
+                            { name: "Music", icon: "folder-music", path: fileManager.location("music") },
+                            { name: "Videos", icon: "folder-videos", path: fileManager.location("movies") }
                         ]
 
                         delegate: Button {
@@ -157,12 +182,7 @@ Window {
                                 anchors.leftMargin: 10
                                 spacing: 10
 
-                                Text {
-                                    text: modelData.icon
-                                    color: "#CDBDFF"
-                                    font.pixelSize: 14
-                                    Layout.preferredWidth: 18
-                                }
+                                Image { source: "image://icons/" + modelData.icon; Layout.preferredWidth: 20; Layout.preferredHeight: 20; sourceSize: Qt.size(40, 40); fillMode: Image.PreserveAspectFit }
 
                                 Text {
                                     text: modelData.name
@@ -406,12 +426,7 @@ Window {
                                         anchors.margins: 12
                                         spacing: 7
 
-                                        Text {
-                                            Layout.alignment: Qt.AlignHCenter
-                                            text: modelData.isDir ? "▣" : "□"
-                                            color: modelData.isDir ? "#93E7C4" : "#CDBDFF"
-                                            font.pixelSize: 34
-                                        }
+                                        Image { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 54; Layout.preferredHeight: 54; sourceSize: Qt.size(108, 108); source: "image://icons/" + filesWindow.celestialIconForEntry(modelData); fillMode: Image.PreserveAspectFit }
 
                                         Text {
                                             Layout.fillWidth: true
@@ -479,13 +494,7 @@ Window {
                                         anchors.leftMargin: 10
                                         anchors.rightMargin: 10
 
-                                        Text {
-                                            text: (modelData.isDir ? "▣ " : "□ ") + modelData.name
-                                            color: "#EFEAF8"
-                                            font.pixelSize: 12
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                        }
+                                        RowLayout { Layout.fillWidth: true; spacing: 10; Image { Layout.preferredWidth: 24; Layout.preferredHeight: 24; sourceSize: Qt.size(48, 48); source: "image://icons/" + filesWindow.celestialIconForEntry(modelData); fillMode: Image.PreserveAspectFit } Text { text: modelData.name; color: "#EFEAF8"; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight } }
                                         Text {
                                             text: modelData.sizeText
                                             color: "#AAA3BC"
