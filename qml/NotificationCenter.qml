@@ -55,15 +55,20 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
+            spacing: 6
             Text {
                 text: "Notifications"
                 color: "#F1ECFF"
-                font.pixelSize: 18
+                font.pixelSize: 17
                 font.bold: true
+                elide: Text.ElideRight
+                Layout.fillWidth: true
             }
-            Item { Layout.fillWidth: true }
             Button {
                 text: "Mark All Read"
+                font.pixelSize: 11
+                leftPadding: 8
+                rightPadding: 8
                 enabled: notificationManager.unreadCount > 0
                 onClicked: {
                     if (notificationManager.markAllRead()) {
@@ -74,6 +79,9 @@ Rectangle {
             }
             Button {
                 text: "Clear"
+                font.pixelSize: 11
+                leftPadding: 8
+                rightPadding: 8
                 enabled: notificationManager.notifications.length > 0
                 onClicked: {
                     if (notificationManager.clearAll()) {
@@ -82,7 +90,12 @@ Rectangle {
                     }
                 }
             }
-            Button { text: "×"; onClicked: panel.closed() }
+            Button {
+                text: "×"
+                leftPadding: 8
+                rightPadding: 8
+                onClicked: panel.closed()
+            }
         }
 
         Rectangle {

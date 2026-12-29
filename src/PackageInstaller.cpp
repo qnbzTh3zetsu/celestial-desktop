@@ -441,20 +441,20 @@ bool PackageInstaller::openInRayeStore(const QUrl &fileUrl)
     );
 
     if (!launched) {
-        appendOutput("Could not launch Raye Store.\n");
+        appendOutput("Could not launch Celestial Store.\n");
         emit installationFinished(
             false,
-            "Could not launch Raye Store."
+            "Could not launch Celestial Store."
         );
         return false;
     }
 
     appendOutput(
-        "Opened package in Raye Store for inspection and authorization.\n"
+        "Opened package in Celestial Store for inspection and authorization.\n"
     );
     emit installationFinished(
         true,
-        "Raye Store is handling package installation."
+        "Celestial Store is handling package installation."
     );
     return true;
 }

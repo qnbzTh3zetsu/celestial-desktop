@@ -69,6 +69,7 @@ ApplicationWindow {
                     ]
 
                     delegate: Button {
+                        id: settingsNavigationButton
                         required property string modelData
                         required property int index
 
@@ -89,7 +90,7 @@ ApplicationWindow {
                         }
 
                         contentItem: Text {
-                            text: parent.text
+                            text: settingsNavigationButton.text
                             color: "#E8E6F5"
                             leftPadding: 12
                             verticalAlignment: Text.AlignVCenter
@@ -369,6 +370,7 @@ ApplicationWindow {
                             }
 
                             Button {
+                                id: bluetoothScanButton
                                 text: bluetoothManager.discovering ? "Stop scanning" : "Scan devices"
                                 Layout.preferredHeight: 38
                                 Layout.preferredWidth: 120
@@ -383,16 +385,16 @@ ApplicationWindow {
 
                                 background: Rectangle {
                                     radius: 11
-                                    color: parent.enabled
-                                           ? (parent.down ? "#7456A5" : "#5A3F83")
+                                    color: bluetoothScanButton.enabled
+                                           ? (bluetoothScanButton.down ? "#7456A5" : "#5A3F83")
                                            : "#332F43"
                                     border.width: 1
-                                    border.color: parent.enabled ? "#A5C6A9FF" : "#4C465F"
+                                    border.color: bluetoothScanButton.enabled ? "#A5C6A9FF" : "#4C465F"
                                 }
 
                                 contentItem: Text {
-                                    text: parent.text
-                                    color: parent.enabled ? "#F4EFFD" : "#777187"
+                                    text: bluetoothScanButton.text
+                                    color: bluetoothScanButton.enabled ? "#F4EFFD" : "#777187"
                                     font.pixelSize: 12
                                     font.bold: true
                                     horizontalAlignment: Text.AlignHCenter
@@ -401,17 +403,18 @@ ApplicationWindow {
                             }
 
                             Button {
+                                id: bluetoothRefreshButton
                                 text: "Refresh"
                                 Layout.preferredHeight: 38
                                 onClicked: bluetoothManager.refresh()
                                 background: Rectangle {
                                     radius: 11
-                                    color: parent.down ? "#604681" : "#403057"
+                                    color: bluetoothRefreshButton.down ? "#604681" : "#403057"
                                     border.width: 1
                                     border.color: "#74624E96"
                                 }
                                 contentItem: Text {
-                                    text: parent.text
+                                    text: bluetoothRefreshButton.text
                                     color: "#CDBDFF"
                                     font.pixelSize: 12
                                     horizontalAlignment: Text.AlignHCenter
@@ -513,17 +516,18 @@ ApplicationWindow {
                                     spacing: 8
 
                                     Button {
+                                        id: bluetoothPairButton
                                         visible: !modelData.paired
                                         text: "Pair"
                                         onClicked: bluetoothManager.pairDevice(modelData.path)
                                         background: Rectangle {
                                             radius: 9
-                                            color: parent.down ? "#7456A5" : "#503D72"
+                                            color: bluetoothPairButton.down ? "#7456A5" : "#503D72"
                                             border.width: 1
                                             border.color: "#9A71B3D7"
                                         }
                                         contentItem: Text {
-                                            text: parent.text
+                                            text: bluetoothPairButton.text
                                             color: "#F0EAFB"
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter
@@ -531,17 +535,18 @@ ApplicationWindow {
                                     }
 
                                     Button {
+                                        id: bluetoothConnectButton
                                         visible: modelData.paired && !modelData.connected
                                         text: "Connect"
                                         onClicked: bluetoothManager.connectDevice(modelData.path)
                                         background: Rectangle {
                                             radius: 9
-                                            color: parent.down ? "#4F846F" : "#3D6759"
+                                            color: bluetoothConnectButton.down ? "#4F846F" : "#3D6759"
                                             border.width: 1
                                             border.color: "#799ECBAE"
                                         }
                                         contentItem: Text {
-                                            text: parent.text
+                                            text: bluetoothConnectButton.text
                                             color: "#DFF7EA"
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter
@@ -549,17 +554,18 @@ ApplicationWindow {
                                     }
 
                                     Button {
+                                        id: bluetoothDisconnectButton
                                         visible: modelData.connected
                                         text: "Disconnect"
                                         onClicked: bluetoothManager.disconnectDevice(modelData.path)
                                         background: Rectangle {
                                             radius: 9
-                                            color: parent.down ? "#604681" : "#463059"
+                                            color: bluetoothDisconnectButton.down ? "#604681" : "#463059"
                                             border.width: 1
                                             border.color: "#8A7AB1"
                                         }
                                         contentItem: Text {
-                                            text: parent.text
+                                            text: bluetoothDisconnectButton.text
                                             color: "#E8DFFF"
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter
@@ -567,17 +573,18 @@ ApplicationWindow {
                                     }
 
                                     Button {
+                                        id: bluetoothForgetButton
                                         visible: modelData.paired
                                         text: "Forget"
                                         onClicked: bluetoothManager.forgetDevice(modelData.path)
                                         background: Rectangle {
                                             radius: 9
-                                            color: parent.down ? "#7A4D75" : "#55344F"
+                                            color: bluetoothForgetButton.down ? "#7A4D75" : "#55344F"
                                             border.width: 1
                                             border.color: "#A26685"
                                         }
                                         contentItem: Text {
-                                            text: parent.text
+                                            text: bluetoothForgetButton.text
                                             color: "#F3DDED"
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter

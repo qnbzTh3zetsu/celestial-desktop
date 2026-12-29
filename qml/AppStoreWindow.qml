@@ -172,7 +172,7 @@ Window {
                             }
 
                             Button {
-                                text: "Open Raye Store"
+                                text: "Open Celestial Store"
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 34
                                 onClicked: appLauncher.launchRayeStore()

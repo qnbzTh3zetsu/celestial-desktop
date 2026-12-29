@@ -23,7 +23,7 @@ ApplicationWindow {
             { name: "Terminal", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-terminal.svg", subtitle: "Konsole", category: "System" },
             { name: "Settings", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-settings.svg", subtitle: "Settings", category: "System" },
             { name: "Activity Monitor", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-monitor.svg", subtitle: "Task Manager", category: "System" },
-            { name: "Raye Store", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-store.svg", subtitle: "Native system store", category: "System" }
+            { name: "Celestial Store", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-store.svg", subtitle: "Official system store", category: "System" }
         ]
         var query = allAppsSearch.trim().toLowerCase()
         var filtered = []
@@ -45,11 +45,11 @@ ApplicationWindow {
     }
 
     function launchFromMenu(appName) {
-        if (appName === "Raye Store") {
+        if (appName === "Celestial Store") {
             if (appLauncher.launchRayeStore())
-                window.selectedApp = "Raye Store"
+                window.selectedApp = "Celestial Store"
             else
-                window.selectedApp = "Raye Store failed to launch"
+                window.selectedApp = "Celestial Store failed to launch"
             return
         }
         if (appName === "Files") {
@@ -129,14 +129,6 @@ Rectangle {
             anchors.rightMargin: 18
             spacing: 12
 
-            Image {
-                source: "qrc:/qt/qml/Celestial/assets/celestial-galaxy-emblem.png"
-                Layout.preferredWidth: 72
-                Layout.preferredHeight: 48
-                fillMode: Image.PreserveAspectFit
-                sourceSize: Qt.size(144, 96)
-            }
-
             Button {
                 id: applicationsButton
                 text: "Applications"
@@ -180,10 +172,6 @@ Rectangle {
                         onTriggered: window.launchFromMenu("Files")
                     }
                     MenuItem {
-                        text: "Web Browser (Chrome)"
-                        onTriggered: window.launchFromMenu("Browser")
-                    }
-                    MenuItem {
                         text: "Firefox"
                         onTriggered: window.launchFromMenu("Firefox")
                     }
@@ -204,14 +192,10 @@ Rectangle {
                         }
                     }
                     MenuItem {
-                        text: "Raye Store"
+                        text: "Celestial Store"
                         onTriggered: {
                             appLauncher.launchRayeStore()
                         }
-                    }
-                    MenuItem {
-                        text: "Lock Screen"
-                        onTriggered: appLauncher.lockScreen()
                     }
                 }
             }
@@ -237,10 +221,9 @@ Rectangle {
                     border.color: wifiButton.hovered ? "#70C8B5FF" : "#3D9A82C2"
                     Behavior on color { ColorAnimation { duration: 160 } }
                 }
+                leftPadding: 8
+                rightPadding: 10
                 contentItem: RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 8
                     spacing: 5
                     Image {
                         source: "qrc:/qt/qml/Celestial/qml/icons/celestial-wifi.svg"
@@ -280,10 +263,9 @@ Rectangle {
                     border.color: bluetoothButton.hovered ? "#70C8B5FF" : "#3D9A82C2"
                     Behavior on color { ColorAnimation { duration: 160 } }
                 }
+                leftPadding: 8
+                rightPadding: 10
                 contentItem: RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 8
                     spacing: 5
                     Image {
                         source: "qrc:/qt/qml/Celestial/qml/icons/celestial-bluetooth.svg"
@@ -397,12 +379,12 @@ Rectangle {
         Rectangle {
             id: dock
             readonly property int iconSize:
-                dockGlow.width < 500 ? 44 : 50
+                dockGlow.width < 500 ? 52 : 60
             readonly property int iconSpacing:
                 dockGlow.width < 500 ? 6 : 12
 
             width: Math.min(620, dockGlow.width - 36)
-            height: 78
+            height: 92
             radius: 24
             anchors.centerIn: parent
             color: "#D52A1C3C"
@@ -548,15 +530,22 @@ Rectangle {
     Rectangle {
         id: allAppsLauncher
         visible: allAppsOpen
-        width: Math.min(620, parent.width - 40)
-        height: Math.min(430, parent.height - 150)
-        radius: 22
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 110
-        color: "#F01D1931"
+        width: parent.width
+        height: parent.height
+        anchors.fill: parent
+        radius: 0
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: "#E61D1931"
+            }
+            GradientStop {
+                position: 1.0
+                color: "#D8121025"
+            }
+        }
         border.width: 1
-        border.color: "#98BDAAFF"
+        border.color: "#806F9FCC"
         z: 120
         opacity: allAppsOpen ? 1 : 0
         scale: allAppsOpen ? 1 : 0.94
@@ -582,6 +571,7 @@ Rectangle {
                 Item { Layout.fillWidth: true }
 
                 Button {
+                    id: closeAllAppsButton
                     text: "Close"
                     onClicked: allAppsOpen = false
                     background: Rectangle {
@@ -590,7 +580,7 @@ Rectangle {
                         border.color: "#76664A95"
                     }
                     contentItem: Text {
-                        text: parent.text
+                        text: closeAllAppsButton.text
                         color: "#D9D2EF"
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -600,9 +590,12 @@ Rectangle {
 
             TextField {
                 id: allAppsSearchField
-                Layout.fillWidth: true
-                Layout.preferredHeight: 38
+                Layout.fillWidth: false
+                Layout.preferredWidth: Math.min(allAppsLauncher.width - 36, 900)
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredHeight: 52
                 placeholderText: "Search applications"
+                font.pixelSize: 17
                 text: allAppsSearch
                 onTextChanged: allAppsSearch = text
                 color: "#F1ECFF"
@@ -618,16 +611,19 @@ Rectangle {
             }
 
             RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
+                Layout.fillWidth: false
+	        Layout.alignment: Qt.AlignHCenter
+                spacing: 12
 
                 Repeater {
                     model: ["All", "System", "Internet"]
 
                     delegate: Button {
+                        id: allAppsCategoryButton
                         required property string modelData
                         text: modelData
-                        Layout.preferredHeight: 30
+                        Layout.preferredHeight: 48
+                        Layout.preferredWidth: 82
                         onClicked: allAppsCategory = modelData
 
                         background: Rectangle {
@@ -642,9 +638,9 @@ Rectangle {
                         }
 
                         contentItem: Text {
-                            text: parent.text
+                            text: allAppsCategoryButton.text
                             color: "#E6DFF2"
-                            font.pixelSize: 11
+                            font.pixelSize: 19
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -653,17 +649,19 @@ Rectangle {
             }
 
             GridView {
-                Layout.fillWidth: true
+                Layout.fillWidth: false
                 Layout.fillHeight: true
-                cellWidth: allAppsLauncher.width < 500 ? 100 : 112
-                cellHeight: 104
+                Layout.preferredWidth: Math.min(allAppsLauncher.width - 36, 960)
+                Layout.alignment: Qt.AlignHCenter
+                cellWidth: 150
+                cellHeight: 145
                 clip: true
                 model: allAppsModel()
 
                 delegate: Rectangle {
                     required property var modelData
-                    width: allAppsLauncher.width < 500 ? 88 : 100
-                    height: 92
+                    width: 140
+                    height: 135
                     radius: 16
                     color: appMouse.containsMouse ? "#6D58408A" : "#462E2B58"
                     border.width: 1
@@ -678,19 +676,19 @@ Rectangle {
 
                         Image {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 38
-                            height: 38
+                            width: 72
+                            height: 72
                             source: modelData.icon.startsWith("qrc:")
                                     ? modelData.icon
                                     : "image://icons/" + modelData.icon
                             fillMode: Image.PreserveAspectFit
-                            sourceSize: Qt.size(38, 38)
+                            sourceSize: Qt.size(72, 72)
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.subtitle
                             color: "#E5DFF4"
-                            font.pixelSize: 11
+                            font.pixelSize: 16
                             elide: Text.ElideRight
                         }
                     }
@@ -709,7 +707,7 @@ Rectangle {
                                 activityMonitorWindow.show()
                                 activityMonitorWindow.raise()
                                 activityMonitorWindow.requestActivate()
-                            } else if (modelData.name === "Raye Store") {
+                            } else if (modelData.name === "Celestial Store") {
                                 window.launchFromMenu(modelData.name)
                             } else {
                                 window.launchFromMenu(modelData.name)
@@ -843,6 +841,7 @@ Rectangle {
                 text: "Wi-Fi"
                 color: "#F1ECFF"
                 font.pixelSize: 17
+                
                 font.bold: true
             }
 
@@ -856,6 +855,7 @@ Rectangle {
 
             RowLayout {
                 Button {
+                    id: wifiRefreshButton
                     text: "Refresh"
                     onClicked: wifiManager.refresh()
                     background: Rectangle {
@@ -864,7 +864,7 @@ Rectangle {
                         border.color: "#76664A95"
                     }
                     contentItem: Text {
-                        text: parent.text
+                        text: wifiRefreshButton.text
                         color: "#DDD8F0"
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -872,6 +872,7 @@ Rectangle {
                 }
 
                 Button {
+                    id: wifiDisconnectButton
                     text: "Disconnect"
                     enabled: wifiManager.connectedNetwork !== ""
                     onClicked: wifiManager.disconnectFromNetwork()
@@ -881,14 +882,15 @@ Rectangle {
                         border.color: enabled ? "#76664A95" : "#403A45"
                     }
                     contentItem: Text {
-                        text: parent.text
-                        color: parent.enabled ? "#DDD8F0" : "#777187"
+                        text: wifiDisconnectButton.text
+                        color: wifiDisconnectButton.enabled ? "#DDD8F0" : "#777187"
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
                 }
 
                 Button {
+                    id: wifiCloseButton
                     text: "Close"
                     onClicked: window.wifiMenuOpen = false
                     background: Rectangle {
@@ -897,7 +899,7 @@ Rectangle {
                         border.color: "#76664A95"
                     }
                     contentItem: Text {
-                        text: parent.text
+                        text: wifiCloseButton.text
                         color: "#DDD8F0"
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -993,6 +995,7 @@ Rectangle {
                 }
 
                 Button {
+                    id: bluetoothMenuCloseButton
                     text: "×"
                     Layout.preferredWidth: 30
                     Layout.preferredHeight: 30
@@ -1004,7 +1007,7 @@ Rectangle {
                         border.color: "#665D43A4"
                     }
                     contentItem: Text {
-                        text: parent.text
+                        text: bluetoothMenuCloseButton.text
                         color: "#D9D2EF"
                         font.pixelSize: 16
                         horizontalAlignment: Text.AlignHCenter
@@ -1054,6 +1057,7 @@ Rectangle {
                     }
 
                     Button {
+                        id: bluetoothScanButton
                         text: bluetoothManager.discovering ? "Stop" : "Scan"
                         Layout.preferredWidth: bluetoothManager.discovering ? 64 : 72
                         Layout.preferredHeight: 34
@@ -1068,16 +1072,18 @@ Rectangle {
 
                         background: Rectangle {
                             radius: 10
-                            color: parent.enabled
-                                   ? (parent.down ? "#7456A5" : "#5A3F83")
-                                   : "#332F43"
+                            color: bluetoothScanButton.enabled
+                                ? (bluetoothScanButton.down ? "#7456A5" : "#5A3F83")
+                                : "#332F43"
+                                   
+                            
                             border.width: 1
-                            border.color: parent.enabled ? "#A5C6A9FF" : "#4C465F"
+                            border.color: bluetoothScanButton.enabled ? "#A5C6A9FF" : "#4C465F"
                         }
 
                         contentItem: Text {
-                            text: parent.text
-                            color: parent.enabled ? "#F4EFFD" : "#777187"
+                            text: bluetoothScanButton.text
+                            color: bluetoothScanButton.enabled ? "#F4EFFD" : "#777187"
                             font.pixelSize: 12
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -1086,18 +1092,19 @@ Rectangle {
                     }
 
                     Button {
+                        id: bluetoothRefreshButton
                         text: "↻"
                         Layout.preferredWidth: 34
                         Layout.preferredHeight: 34
                         onClicked: bluetoothManager.refresh()
                         background: Rectangle {
                             radius: 10
-                            color: parent.down ? "#604681" : "#403057"
+                            color: bluetoothRefreshButton.down ? "#604681" : "#403057"
                             border.width: 1
                             border.color: "#74624E96"
                         }
                         contentItem: Text {
-                            text: parent.text
+                            text: bluetoothRefreshButton.text
                             color: "#CDBDFF"
                             font.pixelSize: 16
                             horizontalAlignment: Text.AlignHCenter
@@ -1136,8 +1143,8 @@ Rectangle {
                             spacing: 8
 
                             Rectangle {
-                                width: 30
-                                height: 30
+                                Layout.preferredWidth: 30
+                                Layout.preferredHeight:	 30
                                 radius: 9
                                 color: "#5A3D75A8"
 
@@ -1179,17 +1186,18 @@ Rectangle {
                             spacing: 6
 
                             Button {
+                                id: bluetoothPairButton
                                 visible: !modelData.paired
                                 text: "Pair"
                                 onClicked: bluetoothManager.pairDevice(modelData.path)
                                 background: Rectangle {
                                     radius: 8
-                                    color: parent.down ? "#7456A5" : "#503D72"
+                                    color: bluetoothPairButton.down ? "#7456A5" : "#503D72"
                                     border.width: 1
                                     border.color: "#9A71B3D7"
                                 }
                                 contentItem: Text {
-                                    text: parent.text
+                                    text: bluetoothPairButton.text
                                     color: "#F0EAFB"
                                     font.pixelSize: 10
                                     horizontalAlignment: Text.AlignHCenter
@@ -1198,17 +1206,18 @@ Rectangle {
                             }
 
                             Button {
+                                id: bluetoothConnectButton
                                 visible: modelData.paired && !modelData.connected
                                 text: "Connect"
                                 onClicked: bluetoothManager.connectDevice(modelData.path)
                                 background: Rectangle {
                                     radius: 8
-                                    color: parent.down ? "#4F846F" : "#3D6759"
+                                    color: bluetoothConnectButton.down ? "#4F846F" : "#3D6759"
                                     border.width: 1
                                     border.color: "#799ECBAE"
                                 }
                                 contentItem: Text {
-                                    text: parent.text
+                                    text: bluetoothConnectButton.text
                                     color: "#DFF7EA"
                                     font.pixelSize: 10
                                     horizontalAlignment: Text.AlignHCenter
@@ -1217,17 +1226,18 @@ Rectangle {
                             }
 
                             Button {
+                                id: bluetoothDisconnectButton
                                 visible: modelData.connected
                                 text: "Disconnect"
                                 onClicked: bluetoothManager.disconnectDevice(modelData.path)
                                 background: Rectangle {
                                     radius: 8
-                                    color: parent.down ? "#604681" : "#463059"
+                                    color: bluetoothDisconnectButton.down ? "#604681" : "#463059"
                                     border.width: 1
                                     border.color: "#8A7AB1"
                                 }
                                 contentItem: Text {
-                                    text: parent.text
+                                    text: bluetoothDisconnectButton.text
                                     color: "#E8DFFF"
                                     font.pixelSize: 10
                                     horizontalAlignment: Text.AlignHCenter

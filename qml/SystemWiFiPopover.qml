@@ -15,10 +15,21 @@ Rectangle {
     visible: open
     width: Math.min(400, Math.max(380, parent.width - 24))
     height: Math.min(520, Math.max(430, parent.height - 90))
-    radius: 20
-    color: "#F0181028"
+    radius: 26
+
+    gradient: Gradient {
+        GradientStop {
+            position: 0.0
+            color: "#D82A2048"
+        }
+        GradientStop {
+            position: 1.0
+            color: "#B8121025"
+        }
+    }
+
     border.width: 1
-    border.color: "#736B55A8"
+    border.color: "#A98BCEFF"
     z: 110
 
     opacity: open ? 1 : 0
@@ -73,13 +84,12 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 62
             radius: 14
-            color: wifiManager.connectedNetwork.length > 0
-                   ? "#543D695E"
-                   : "#452F555E"
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#704C3B70" }
+                GradientStop { position: 1.0; color: "#40302050" }
+            }
             border.width: 1
-            border.color: wifiManager.connectedNetwork.length > 0
-                          ? "#8C9AE7C4"
-                          : "#566EAA84"
+            border.color: "#806F9FCC"
 
             ColumnLayout {
                 anchors.fill: parent
@@ -189,13 +199,18 @@ Rectangle {
                 width: ListView.view.width
                 height: 56
                 radius: 12
-                color: modelData.connected
-                       ? "#543D695E"
-                       : "#452F555E"
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0.0
+                        color: modelData.connected ? "#805C477F" : "#60402D5C"
+                    }
+                    GradientStop {
+                        position: 1.0
+                        color: modelData.connected ? "#503B315F" : "#30251D45"
+                    }
+                }
                 border.width: 1
-                border.color: modelData.connected
-                              ? "#8C9AE7C4"
-                              : "#566EAA84"
+                border.color: modelData.connected ? "#B99AE7D0" : "#806F9FCC"
 
                 RowLayout {
                     anchors.fill: parent
@@ -207,10 +222,12 @@ Rectangle {
                         Row {
                             anchors.bottom: parent.bottom
                             spacing: 2
+                            layoutDirection: Qt.LeftToRight
                             Repeater {
                                 model: 4
                                 delegate: Rectangle {
                                     required property int index
+                                    anchors.bottom: parent.bottom
                                     width: 3
                                     height: 5 + index * 4
                                     color: index * 25 < networkRow.modelData.strength

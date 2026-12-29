@@ -44,6 +44,8 @@ connect(&glibTimer, &QTimer::timeout, this, []() {
 });
 
 glibTimer.start(10);
+
+startDiscovery();
 }
 
 WifiManager::~WifiManager()
@@ -282,6 +284,9 @@ void WifiManager::refresh()
                     ? "Secured" : "Open";
                 network["connected"] =
                     m_connectedNetwork == name;
+
+                if (network["connected"].toBool())
+                    continue;
 
                 bool exists = false;
 
