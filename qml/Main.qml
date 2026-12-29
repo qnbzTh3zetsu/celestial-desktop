@@ -100,10 +100,14 @@ ApplicationWindow {
     }
 
     Image {
-    anchors.fill: parent
-    source: "qrc:/qt/qml/Celestial/qml/celestial-wallpaper.svg"
-    fillMode: Image.PreserveAspectCrop
-}
+        anchors.fill: parent
+        source: settingsWindow.selectedThemeMode === "Nebula Dusk"
+                ? "qrc:/qt/qml/Celestial/qml/wallpapers/celestial-nebula-dusk.svg"
+                : settingsWindow.selectedThemeMode === "Void Obsidian"
+                  ? "qrc:/qt/qml/Celestial/qml/wallpapers/celestial-void-obsidian.svg"
+                  : "qrc:/qt/qml/Celestial/qml/wallpapers/celestial-cosmic-glass.svg"
+        fillMode: Image.PreserveAspectCrop
+    }
 
 Rectangle {
     anchors.fill: parent
@@ -204,8 +208,7 @@ Rectangle {
 
             Button {
                 id: wifiButton
-                text: wifiManager.wifiEnabled
-                      ? "Wi-Fi" : "Wi-Fi Off"
+                text: wifiManager.wifiEnabled ? window.t("wifi") : window.t("wifiOff")
                 Layout.preferredHeight: 30
                 onClicked: {
                     bluetoothMenuOpen = false
@@ -530,41 +533,43 @@ Rectangle {
     Rectangle {
         id: allAppsLauncher
         visible: allAppsOpen
-        width: parent.width
-        height: parent.height
         anchors.fill: parent
-        radius: 0
+        anchors.margins: 12
+        radius: 24
         gradient: Gradient {
-            GradientStop {
-                position: 0.0
-                color: "#E61D1931"
-            }
-            GradientStop {
-                position: 1.0
-                color: "#D8121025"
-            }
+            GradientStop { position: 0.0; color: "#FA140F26" }
+            GradientStop { position: 0.55; color: "#F80D0A1B" }
+            GradientStop { position: 1.0; color: "#FA080612" }
         }
         border.width: 1
-        border.color: "#806F9FCC"
+        border.color: "#669D84D8"
         z: 120
         opacity: allAppsOpen ? 1 : 0
-        scale: allAppsOpen ? 1 : 0.94
+        scale: allAppsOpen ? 1 : 0.96
 
         Behavior on opacity { NumberAnimation { duration: 180 } }
         Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 18
-            spacing: 12
+            anchors.margins: 24
+            spacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
+                spacing: 10
 
                 Text {
-                    text: "All Apps"
-                    color: "#F1ECFF"
+                    text: "✦"
+                    color: "#93E7C4"
                     font.pixelSize: 20
+                    font.bold: true
+                }
+
+                Text {
+                    text: window.t("allApps")
+                    color: "#F3EFFF"
+                    font.pixelSize: 22
                     font.bold: true
                 }
 
@@ -572,48 +577,90 @@ Rectangle {
 
                 Button {
                     id: closeAllAppsButton
-                    text: "Close"
+                    text: window.t("close")
+                    implicitHeight: 34
+                    leftPadding: 16
+                    rightPadding: 16
                     onClicked: allAppsOpen = false
                     background: Rectangle {
-                        radius: 8
-                        color: "#45322666"
-                        border.color: "#76664A95"
+                        radius: 10
+                        color: closeAllAppsButton.hovered ? "#583E7A" : "#3E2B59"
+                        border.width: 1
+                        border.color: closeAllAppsButton.hovered ? "#93E7C4" : "#74624E96"
                     }
                     contentItem: Text {
                         text: closeAllAppsButton.text
-                        color: "#D9D2EF"
+                        color: "#F1ECFF"
+                        font.pixelSize: 12
+                        font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
 
-            TextField {
-                id: allAppsSearchField
+            Rectangle {
                 Layout.fillWidth: false
-                Layout.preferredWidth: Math.min(allAppsLauncher.width - 36, 900)
+                Layout.preferredWidth: Math.min(allAppsLauncher.width - 48, 720)
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredHeight: 52
-                placeholderText: "Search applications"
-                font.pixelSize: 17
-                text: allAppsSearch
-                onTextChanged: allAppsSearch = text
-                color: "#F1ECFF"
-                placeholderTextColor: "#81798F"
-                background: Rectangle {
-                    radius: 11
-                    color: "#251C35"
-                    border.width: 1
-                    border.color: allAppsSearchField.activeFocus
-                                  ? "#A1C6B2FF"
-                                  : "#5D4A73"
+                Layout.preferredHeight: 46
+                radius: 14
+                color: "#48261D42"
+                border.width: 1
+                border.color: allAppsSearchField.activeFocus ? "#93E7C4" : "#66836CB8"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 10
+                    spacing: 8
+
+                    Text {
+                        text: "⌕"
+                        color: "#93E7C4"
+                        font.pixelSize: 18
+                    }
+
+                    TextField {
+                        id: allAppsSearchField
+                        Layout.fillWidth: true
+                        placeholderText: window.t("searchApps")
+                        font.pixelSize: 14
+                        text: allAppsSearch
+                        onTextChanged: allAppsSearch = text
+                        color: "#F3EFFF"
+                        placeholderTextColor: "#8E87A8"
+                        background: Item {}
+                    }
+
+                    Button {
+                        visible: allAppsSearch.length > 0
+                        text: "×"
+                        implicitWidth: 24
+                        implicitHeight: 24
+                        background: Rectangle {
+                            radius: 12
+                            color: "#38FFFFFF"
+                        }
+                        contentItem: Text {
+                            text: "×"
+                            color: "#F3EFFF"
+                            font.pixelSize: 13
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: {
+                            allAppsSearchField.text = ""
+                            allAppsSearch = ""
+                        }
+                    }
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: false
-	        Layout.alignment: Qt.AlignHCenter
-                spacing: 12
+                Layout.alignment: Qt.AlignHCenter
+                spacing: 10
 
                 Repeater {
                     model: ["All", "System", "Internet"]
@@ -621,26 +668,28 @@ Rectangle {
                     delegate: Button {
                         id: allAppsCategoryButton
                         required property string modelData
+                        readonly property bool active: allAppsCategory === modelData
                         text: modelData
-                        Layout.preferredHeight: 48
-                        Layout.preferredWidth: 82
+                        Layout.preferredHeight: 34
+                        Layout.preferredWidth: 88
                         onClicked: allAppsCategory = modelData
 
                         background: Rectangle {
-                            radius: 9
-                            color: allAppsCategory === modelData
-                                   ? "#623F7AAB"
-                                   : "#30263D"
+                            radius: 10
+                            color: allAppsCategoryButton.active
+                                   ? "#5E453276"
+                                   : allAppsCategoryButton.hovered ? "#423159" : "#2D2345"
                             border.width: 1
-                            border.color: allAppsCategory === modelData
-                                          ? "#93C6A9FF"
-                                          : "#543C69"
+                            border.color: allAppsCategoryButton.active
+                                          ? "#93E7C4"
+                                          : "#557B65B0"
                         }
 
                         contentItem: Text {
                             text: allAppsCategoryButton.text
-                            color: "#E6DFF2"
-                            font.pixelSize: 19
+                            color: allAppsCategoryButton.active ? "#F5F2FF" : "#CFC9E4"
+                            font.pixelSize: 13
+                            font.bold: allAppsCategoryButton.active
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -651,44 +700,59 @@ Rectangle {
             GridView {
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                Layout.preferredWidth: Math.min(allAppsLauncher.width - 36, 960)
+                Layout.preferredWidth: Math.min(allAppsLauncher.width - 48, 960)
                 Layout.alignment: Qt.AlignHCenter
-                cellWidth: 150
-                cellHeight: 145
+                cellWidth: 160
+                cellHeight: 156
                 clip: true
                 model: allAppsModel()
 
                 delegate: Rectangle {
                     required property var modelData
-                    width: 140
-                    height: 135
-                    radius: 16
-                    color: appMouse.containsMouse ? "#6D58408A" : "#462E2B58"
+                    width: 148
+                    height: 144
+                    radius: 18
+                    color: appMouse.containsMouse ? "#6248347A" : "#44281F45"
                     border.width: 1
-                    border.color: appMouse.containsMouse ? "#85CDB8F0" : "#554C7C6B"
+                    border.color: appMouse.containsMouse ? "#93E7C4" : "#557E67B5"
 
                     Behavior on color { ColorAnimation { duration: 150 } }
                     Behavior on border.color { ColorAnimation { duration: 150 } }
 
                     Column {
                         anchors.centerIn: parent
-                        spacing: 5
+                        width: parent.width - 16
+                        spacing: 6
 
                         Image {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 72
-                            height: 72
+                            width: 60
+                            height: 60
                             source: modelData.icon.startsWith("qrc:")
                                     ? modelData.icon
                                     : "image://icons/" + modelData.icon
                             fillMode: Image.PreserveAspectFit
-                            sourceSize: Qt.size(72, 72)
+                            sourceSize: Qt.size(96, 96)
                         }
+
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData.name
+                            color: "#F3EFFF"
+                            font.pixelSize: 14
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
                             text: modelData.subtitle
-                            color: "#E5DFF4"
-                            font.pixelSize: 16
+                            color: appMouse.containsMouse ? "#93E7C4" : "#A9A2C2"
+                            font.pixelSize: 11
                             elide: Text.ElideRight
                         }
                     }
@@ -697,6 +761,7 @@ Rectangle {
                         id: appMouse
                         anchors.fill: parent
                         hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             allAppsOpen = false
                             if (modelData.name === "Settings") {
@@ -707,21 +772,21 @@ Rectangle {
                                 activityMonitorWindow.show()
                                 activityMonitorWindow.raise()
                                 activityMonitorWindow.requestActivate()
-                            } else if (modelData.name === "Celestial Store") {
-                                window.launchFromMenu(modelData.name)
                             } else {
                                 window.launchFromMenu(modelData.name)
                             }
-                        }
-                    }
-                }
-            }
-        }
-    }
 
+}
+}
+}
+}
+}
+}
     SettingsWindow {
         id: settingsWindow
         visible: false
+        langCode: window.langCode
+        onLangCodeChanged: { window.langCode = langCode; systemSettingsBackend.langCode = langCode }
     }
 
     ActivityMonitor {

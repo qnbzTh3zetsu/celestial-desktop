@@ -19,6 +19,9 @@
 #include "SecurityScanner.h"
 #include "CalendarManager.h"
 #include "NotificationManager.h"
+#include "PowerBatteryManager.h"
+#include "SystemSettingsBackend.h"
+#include "SystemInstallerBackend.h"
 
 int main(int argc, char *argv[])
 {
@@ -69,6 +72,10 @@ int main(int argc, char *argv[])
     NotificationManager notificationManager(&app);
     CalendarManager calendarManager(&app);
     calendarManager.setNotificationManager(&notificationManager);
+    PowerBatteryManager powerBatteryManager(&app);
+    powerBatteryManager.setNotificationManager(&notificationManager);
+    SystemSettingsBackend systemSettingsBackend(&app);
+    SystemInstallerBackend systemInstallerBackend(&app);
 
     QQmlApplicationEngine engine;
     engine.addImageProvider("icons", new IconImageProvider);
@@ -134,6 +141,18 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(
         "notificationManager",
         &notificationManager
+    );
+    engine.rootContext()->setContextProperty(
+        "powerBatteryManager",
+        &powerBatteryManager
+    );
+    engine.rootContext()->setContextProperty(
+        "systemSettingsBackend",
+        &systemSettingsBackend
+    );
+    engine.rootContext()->setContextProperty(
+        "systemInstallerBackend",
+        &systemInstallerBackend
     );
     engine.rootContext()->setContextProperty(
         "browserProfile",

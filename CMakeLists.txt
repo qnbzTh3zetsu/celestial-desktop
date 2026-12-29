@@ -52,6 +52,12 @@ qt_add_executable(celestial-desktop
     src/CalendarManager.h
     src/NotificationManager.cpp
     src/NotificationManager.h
+    src/PowerBatteryManager.cpp
+    src/PowerBatteryManager.h
+    src/SystemSettingsBackend.cpp
+    src/SystemSettingsBackend.h
+    src/SystemInstallerBackend.cpp
+    src/SystemInstallerBackend.h
 )
 
 qt_add_qml_module(celestial-desktop
@@ -59,6 +65,7 @@ qt_add_qml_module(celestial-desktop
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/WindowControls.qml
         qml/SettingsWindow.qml
         qml/ActivityMonitor.qml
         qml/SoftwareInstaller.qml
@@ -75,6 +82,9 @@ qt_add_qml_module(celestial-desktop
         assets/celestial-galaxy-emblem.png
         qml/celestial-wallpaper.png
         qml/celestial-wallpaper.svg
+        qml/wallpapers/celestial-cosmic-glass.svg
+        qml/wallpapers/celestial-nebula-dusk.svg
+        qml/wallpapers/celestial-void-obsidian.svg
         qml/icons/celestial-home.svg
         qml/icons/celestial-files.svg
         qml/icons/celestial-browser.svg

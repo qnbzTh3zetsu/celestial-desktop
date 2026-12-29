@@ -12,7 +12,8 @@ ApplicationWindow {
     property url securityScanPath: ""
     property bool btManualScanning: false
     property string selectedPowerMode: "Balanced"
-    property string selectedThemeMode: "Cosmic Liquid Glass"
+    property string selectedThemeMode: systemSettingsBackend.themeMode
+    property string langCode: "en"
 
     readonly property var categories: [
         { id: 0,  title: "System",               subtitle: "Storage, updates & hardware",      icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-monitor.svg",       keywords: "system storage disk volume updates cpu hardware" },
@@ -628,7 +629,7 @@ font.bold: active
 MouseArea {
 anchors.fill: parent
 cursorShape: Qt.PointingHandCursor
-onClicked: settingsWindow.selectedThemeMode = modelData.name
+onClicked: { settingsWindow.selectedThemeMode = modelData.name; systemSettingsBackend.themeMode = modelData.name }
 }
 }
 }
@@ -1090,7 +1091,7 @@ id: outputSlider
 Layout.fillWidth: true
 from: 0
 to: 100
-value: 75
+value: systemSettingsBackend.outputVolume; onMoved: systemSettingsBackend.outputVolume = Math.round(value)
 }
 }
 }
@@ -1115,7 +1116,7 @@ id: inputSlider
 Layout.fillWidth: true
 from: 0
 to: 100
-value: 65
+value: systemSettingsBackend.inputVolume; onMoved: systemSettingsBackend.inputVolume = Math.round(value)
 }
 }
 }
