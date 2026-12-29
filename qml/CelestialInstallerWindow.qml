@@ -705,6 +705,109 @@ onClicked: installerRoot.partitionMode = modelData.id
 }
 }
 Item { Layout.fillHeight: true }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: systemInstallerBackend.mokEnabled ? 172 : 52
+                            radius: 14
+                            color: "#4D2B204D"
+                            border.width: 1
+                            border.color: systemInstallerBackend.mokEnabled ? "#93E7C4" : "#557E67B5"
+
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 12
+                                spacing: 8
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Text {
+                                        text: "Secure Boot MOK Code (For Locked-BIOS / Secure Boot PCs)"
+                                        color: "#F3EFFF"
+                                        font.pixelSize: 13
+                                        font.bold: true
+                                        Layout.fillWidth: true
+                                    }
+                                    Switch {
+                                        checked: systemInstallerBackend.mokEnabled
+                                        onToggled: systemInstallerBackend.mokEnabled = checked
+                                    }
+                                }
+
+                                RowLayout {
+                                    visible: systemInstallerBackend.mokEnabled
+                                    Layout.fillWidth: true
+                                    spacing: 8
+
+                                    Rectangle {
+                                        Layout.preferredWidth: 160
+                                        Layout.preferredHeight: 34
+                                        radius: 9
+                                        color: "#1B1330"
+                                        border.width: 1
+                                        border.color: "#93E7C4"
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: systemInstallerBackend.mokCode
+                                            color: "#93E7C4"
+                                            font.family: "Monospace"
+                                            font.pixelSize: 16
+                                            font.bold: true
+                                            font.letterSpacing: 2
+                                        }
+                                    }
+
+                                    Button {
+                                        text: installerRoot.mokCopied ? "✓ Copied" : "Copy Code"
+                                        implicitHeight: 34
+                                        onClicked: { systemInstallerBackend.copyMokCodeToClipboard(); installerRoot.mokCopied = true }
+                                    }
+
+                                    Button {
+                                        text: "New Code"
+                                        implicitHeight: 34
+                                        onClicked: { installerRoot.mokCopied = false; systemInstallerBackend.regenerateMokCode() }
+                                    }
+
+                                    Text {
+                                        text: "No clock timer · Consumed after reboot attempt"
+                                        color: "#CFC9E4"
+                                        font.pixelSize: 11
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                Rectangle {
+                                    visible: systemInstallerBackend.mokEnabled
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 72
+                                    radius: 10
+                                    color: "#3814274A"
+                                    border.width: 1
+                                    border.color: "#6667A8FF"
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 8
+                                        spacing: 2
+                                        Text {
+                                            text: "First time on Linux? Do not worry about the blue screen on reboot!"
+                                            color: "#93E7C4"
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
+                                        Text {
+                                            text: "Your Celestial OS desktop is safe. On first reboot, press any key -> select Enroll MOK -> Continue -> Yes -> type " + systemInstallerBackend.mokCode + " -> Reboot. If skipped or mistyped, reboot the USB or re-enroll in Settings."
+                                            color: "#E8E6F5"
+                                            font.pixelSize: 10
+                                            wrapMode: Text.WordWrap
+                                            Layout.fillWidth: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
 }
 // STEP 3: ACCOUNT & LOCK SCREEN SECURITY
 ColumnLayout {

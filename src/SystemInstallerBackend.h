@@ -20,6 +20,9 @@ class SystemInstallerBackend : public QObject
     Q_PROPERTY(QString errorText READ errorText NOTIFY stateChanged)
     Q_PROPERTY(QString fullLog READ fullLog NOTIFY stateChanged)
     Q_PROPERTY(QStringList troubleshootingTips READ troubleshootingTips NOTIFY stateChanged)
+    Q_PROPERTY(bool mokEnabled READ mokEnabled WRITE setMokEnabled NOTIFY mokChanged)
+    Q_PROPERTY(QString mokCode READ mokCode NOTIFY mokChanged)
+    Q_PROPERTY(QString mokStatus READ mokStatus NOTIFY mokChanged)
 
 public:
     explicit SystemInstallerBackend(QObject *parent = nullptr);
@@ -49,9 +52,18 @@ public:
     Q_INVOKABLE void reset();
     Q_INVOKABLE void simulateDiagnosticError();
     Q_INVOKABLE void copyReportToClipboard() const;
+    Q_INVOKABLE void regenerateMokCode();
+    Q_INVOKABLE void copyMokCodeToClipboard() const;
+    Q_INVOKABLE bool enrollMokNow();
+
+    bool mokEnabled() const;
+    void setMokEnabled(bool enabled);
+    QString mokCode() const;
+    QString mokStatus() const;
 
 signals:
     void stateChanged();
+    void mokChanged();
 
 private:
     void appendLog(const QString &line);
@@ -70,4 +82,7 @@ private:
     QStringList m_tips;
     QString m_pendingUser;
     QString m_lastPlanJson;
+    bool m_mokEnabled = true;
+    QString m_mokCode;
+    QString m_mokStatus;
 };

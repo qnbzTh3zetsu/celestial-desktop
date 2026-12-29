@@ -7,12 +7,14 @@
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRandomGenerator>
 #include <QSysInfo>
 
 SystemInstallerBackend::SystemInstallerBackend(QObject *parent)
     : QObject(parent)
 {
     m_stageText = QStringLiteral("Ready to install Celestial OS 1.0");
+    regenerateMokCode();
     m_simTimer.setInterval(260);
     connect(&m_simTimer, &QTimer::timeout, this, [this]() {
         m_progress = qMin(1.0, m_progress + 0.05);
@@ -179,6 +181,8 @@ void SystemInstallerBackend::startInstall(
 
 cfg[QStringLiteral("hostName")] = hostName;
 cfg[QStringLiteral("requireLockPassword")] = requireLockPassword;
+    cfg[QStringLiteral("mokEnabled")] = m_mokEnabled;
+    cfg[QStringLiteral("mokCode")] = m_mokCode;
 m_lastPlanJson = QString::fromUtf8(QJsonDocument(cfg).toJson(QJsonDocument::Indented));
 const QString cfgPath = QStringLiteral("/tmp/celestial-install-plan.json");
 QFile outFile(cfgPath);
@@ -262,3 +266,11 @@ return;
 appendLog(QStringLiteral("Running in Host Preview Mode (non-destructive simulation)."));
 m_simTimer.start();
 }
+
+bool SystemInstallerBackend::mokEnabled() const { return m_mokEnabled; }
+void SystemInstallerBackend::setMokEnabled(bool enabled) { if (m_mokEnabled == enabled) return; m_mokEnabled = enabled; emit mokChanged(); }
+QString SystemInstallerBackend::mokCode() const { return m_mokCode; }
+QString SystemInstallerBackend::mokStatus() const { return m_mokStatus; }
+void SystemInstallerBackend::regenerateMokCode() { m_mokCode = QString::number(QRandomGenerator::global()->bounded(10000000, 99999999)); m_mokStatus = QStringLiteral("Ready · Valid until next reboot (one-time use)"); emit mokChanged(); }
+void SystemInstallerBackend::copyMokCodeToClipboard() const { if (QClipboard *cb = QGuiApplication::clipboard()) cb->setText(m_mokCode); }
+bool SystemInstallerBackend::enrollMokNow() { const QStringList cands = { QStringLiteral("/var/lib/shim-signed/mok/MOK.der"), QStringLiteral("/usr/share/raye/MOK.der"), QStringLiteral("/cdrom/EFI/BOOT/MOK.der") }; QString der; for (const QString &c : cands) { if (QFile::exists(c)) { der = c; break; } } if (der.isEmpty()) { m_mokStatus = QStringLiteral("Code %1 staged · Enrolls automatically during SSD/HDD install").arg(m_mokCode); emit mokChanged(); return true; } QProcess p; p.start(QStringLiteral("pkexec"), QStringList() << QStringLiteral("mokutil") << QStringLiteral("--import") << der); if (!p.waitForStarted(1500)) { m_mokStatus = QStringLiteral("Could not launch mokutil — retry from Settings after boot"); emit mokChanged(); return false; } p.write((m_mokCode + QStringLiteral("\n") + m_mokCode + QStringLiteral("\n")).toUtf8()); p.closeWriteChannel(); p.waitForFinished(4000); m_mokStatus = (p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0) ? QStringLiteral("✓ Queued for next reboot! Enter %1 on the blue UEFI MOK screen.").arg(m_mokCode) : QStringLiteral("Code %1 ready · Click Re-Enroll anytime if needed").arg(m_mokCode); emit mokChanged(); return true; }

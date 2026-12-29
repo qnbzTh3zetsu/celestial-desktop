@@ -1250,6 +1250,29 @@ spacing: 3
 Text { text: "Privacy & Security"; color: "#F3EFFF"; font.pixelSize: 28; font.bold: true }
 Text { text: "On-demand ClamAV malware scanning and system security"; color: "#A9A2C2"; font.pixelSize: 13 }
 }
+Text { text: "Secure Boot & MOK Key Enrollment"; color: "#93E7C4"; font.pixelSize: 15; font.bold: true }
+Rectangle {
+    Layout.fillWidth: true
+    Layout.preferredHeight: 136
+    radius: 16
+    color: "#52281F45"
+    border.width: 1
+    border.color: "#7593E7C4"
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 8
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            Text { text: "MOK Code: " + systemInstallerBackend.mokCode; color: "#93E7C4"; font.family: "Monospace"; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true }
+            Button { text: "New Code"; implicitHeight: 30; onClicked: systemInstallerBackend.regenerateMokCode() }
+            Button { text: "Re-Enroll MOK"; implicitHeight: 30; onClicked: systemInstallerBackend.enrollMokNow() }
+        }
+        Text { text: systemInstallerBackend.mokStatus; color: "#F3EFFF"; font.pixelSize: 11; font.bold: true }
+        Text { text: "Missed or mistyped your MOK code on the blue UEFI screen? Click Re-Enroll MOK to queue a fresh one-time code for your next reboot (no OS reinstall needed)."; color: "#A9A2C2"; font.pixelSize: 11; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+    }
+}
 Rectangle {
 Layout.fillWidth: true
 Layout.preferredHeight: 155
