@@ -85,7 +85,7 @@ ApplicationWindow {
 
     visible: true
     visibility: Window.FullScreen
-    flags: Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint
+    flags: Qt.FramelessWindowHint
     width: Screen.width
     height: Screen.height
     minimumWidth: 900
