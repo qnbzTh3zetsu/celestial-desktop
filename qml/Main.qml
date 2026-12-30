@@ -84,15 +84,15 @@ ApplicationWindow {
     }
 
     visible: true
-    visibility: Window.FullScreen
-    flags: Qt.FramelessWindowHint
+    visibility: Window.Maximized
+    flags: Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint
     width: Screen.width
     height: Screen.height
     minimumWidth: 900
     minimumHeight: 600
 
     title: "Celestial Desktop"
-    Component.onCompleted: window.showFullScreen()
+    Component.onCompleted: window.showMaximized()
     color: "#090710"
 
     Keys.onEscapePressed: {
