@@ -21,10 +21,10 @@ Rectangle {
     visible: open
     width: 410
     height: 640
-    radius: 20
-    color: "#F0181028"
+    radius: 24
+    color: "#EE130E24"
     border.width: 1
-    border.color: "#736B55A8"
+    border.color: "#88A78BFA"
     z: 110
 
     opacity: open ? 1 : 0

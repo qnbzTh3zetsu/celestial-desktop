@@ -7,6 +7,7 @@ ApplicationWindow {
     id: window
 
     property string selectedApp: "None"
+    property string desktopMode: "macos"
     property string selectedWifiSSID: ""
     property bool wifiMenuOpen: false
     property bool bluetoothMenuOpen: false
@@ -121,6 +122,7 @@ Rectangle {
 
     Rectangle {
         id: topPanel
+        visible: window.desktopMode === "macos"
         width: parent.width - 16
         height: 56
         anchors.horizontalCenter: parent.horizontalCenter
@@ -241,6 +243,31 @@ Rectangle {
             }
 
             Item { Layout.fillWidth: true }
+
+            Button {
+                id: layoutSwitchTopBtn
+                text: "Win 11 UI"
+                Layout.preferredWidth: 84
+                Layout.preferredHeight: 30
+                onClicked: {
+                    window.desktopMode = "win11"
+                    settingsWindow.selectedDesktopLayout = "win11"
+                }
+                background: Rectangle {
+                    radius: 9
+                    color: layoutSwitchTopBtn.hovered ? "#554064A1" : "#283A2C58"
+                    border.width: 1
+                    border.color: layoutSwitchTopBtn.hovered ? "#93E7C4" : "#449A82C2"
+                }
+                contentItem: Text {
+                    text: layoutSwitchTopBtn.text
+                    color: "#93E7C4"
+                    font.pixelSize: 12
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
 
             Button {
                 id: wifiButton
@@ -407,26 +434,28 @@ Rectangle {
 
     Rectangle {
         id: dockGlow
-        width: Math.min(656, parent.width - 24)
-        height: dock.height + 20
-        radius: dock.radius + 10
+        readonly property bool isWin11: window.desktopMode === "win11"
+        width: isWin11 ? parent.width : Math.min(656, parent.width - 24)
+        height: isWin11 ? 64 : (dock.height + 20)
+        radius: isWin11 ? 0 : (dock.radius + 10)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 6
-        color: "#185A3A83"
+        anchors.bottomMargin: isWin11 ? 0 : 6
+        color: isWin11 ? "transparent" : "#185A3A83"
 
         Rectangle {
             id: dock
+            readonly property bool isWin11: window.desktopMode === "win11"
             readonly property int iconSize:
-                dockGlow.width < 500 ? 52 : 60
+                isWin11 ? 42 : (dockGlow.width < 500 ? 52 : 60)
             readonly property int iconSpacing:
-                dockGlow.width < 500 ? 6 : 12
+                isWin11 ? 8 : (dockGlow.width < 500 ? 6 : 12)
 
-            width: Math.min(620, dockGlow.width - 36)
-            height: 92
-            radius: 24
+            width: isWin11 ? parent.width : Math.min(620, dockGlow.width - 36)
+            height: isWin11 ? 64 : 92
+            radius: isWin11 ? 0 : 24
             anchors.centerIn: parent
-            color: "#D52A1C3C"
+            color: isWin11 ? "#E8141026" : "#D52A1C3C"
             border.width: 1
             border.color: "#88C4A7E8"
 
@@ -438,6 +467,100 @@ Rectangle {
                 radius: 24
                 color: "#18FFFFFF"
                 clip: true
+            }
+
+            RowLayout {
+                id: win11LeftBar
+                visible: dock.isWin11
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+
+                Button {
+                    text: "macOS Glass"
+                    implicitHeight: 34
+                    onClicked: {
+                        window.desktopMode = "macos"
+                        settingsWindow.selectedDesktopLayout = "macos"
+                    }
+                    background: Rectangle {
+                        radius: 10
+                        color: "#38291E4A"
+                        border.width: 1
+                        border.color: "#6693E7C4"
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: "#93E7C4"
+                        font.pixelSize: 11
+                        font.bold: true
+                        verticalAlignment: Text.AlignVCenter
+                        horizontalAlignment: Text.AlignHCenter
+                        leftPadding: 10; rightPadding: 10
+                    }
+                }
+            }
+
+            RowLayout {
+                id: win11SystemTray
+                visible: dock.isWin11
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+
+                Button {
+                    text: wifiManager.wifiEnabled ? "Wi-Fi" : "Wi-Fi Off"
+                    implicitHeight: 34
+                    onClicked: {
+                        window.bluetoothMenuOpen = false
+                        window.calendarOpen = false
+                        window.notificationOpen = false
+                        window.wifiMenuOpen = !window.wifiMenuOpen
+                    }
+                    background: Rectangle { radius: 9; color: window.wifiMenuOpen ? "#5C432F75" : "#2E231B42"; border.width: 1; border.color: "#558C73C8" }
+                    contentItem: Text { text: parent.text; color: "#F3EFFF"; font.pixelSize: 11; leftPadding: 8; rightPadding: 8; verticalAlignment: Text.AlignVCenter }
+                }
+
+                Button {
+                    text: "BT"
+                    implicitHeight: 34
+                    onClicked: {
+                        window.wifiMenuOpen = false
+                        window.calendarOpen = false
+                        window.notificationOpen = false
+                        window.bluetoothMenuOpen = !window.bluetoothMenuOpen
+                    }
+                    background: Rectangle { radius: 9; color: window.bluetoothMenuOpen ? "#5C432F75" : "#2E231B42"; border.width: 1; border.color: "#558C73C8" }
+                    contentItem: Text { text: parent.text; color: "#F3EFFF"; font.pixelSize: 11; leftPadding: 8; rightPadding: 8; verticalAlignment: Text.AlignVCenter }
+                }
+
+                Button {
+                    text: "Alerts"
+                    implicitHeight: 34
+                    onClicked: {
+                        window.wifiMenuOpen = false
+                        window.bluetoothMenuOpen = false
+                        window.calendarOpen = false
+                        window.notificationOpen = !window.notificationOpen
+                    }
+                    background: Rectangle { radius: 9; color: window.notificationOpen ? "#5C432F75" : "#2E231B42"; border.width: 1; border.color: "#558C73C8" }
+                    contentItem: Text { text: parent.text; color: "#93E7C4"; font.pixelSize: 11; font.bold: true; leftPadding: 8; rightPadding: 8; verticalAlignment: Text.AlignVCenter }
+                }
+
+                Button {
+                    text: Qt.formatDateTime(new Date(), "h:mm ap · MMM d")
+                    implicitHeight: 34
+                    onClicked: {
+                        window.wifiMenuOpen = false
+                        window.bluetoothMenuOpen = false
+                        window.notificationOpen = false
+                        window.calendarOpen = !window.calendarOpen
+                    }
+                    background: Rectangle { radius: 9; color: window.calendarOpen ? "#5C432F75" : "#2E231B42"; border.width: 1; border.color: "#558C73C8" }
+                    contentItem: Text { text: parent.text; color: "#F3EFFF"; font.pixelSize: 11; font.bold: true; leftPadding: 10; rightPadding: 10; verticalAlignment: Text.AlignVCenter }
+                }
             }
 
             RowLayout {
@@ -872,30 +995,27 @@ Rectangle {
 
     SystemWiFiPopover {
         open: window.wifiMenuOpen
-        anchors.top: parent.top
-        anchors.topMargin: 64
+        y: window.desktopMode === "win11" ? (parent.height - height - 74) : 72
         anchors.right: parent.right
-        anchors.rightMargin: 150
+        anchors.rightMargin: window.desktopMode === "win11" ? 18 : 150
         onClosed: window.wifiMenuOpen = false
     }
 
     SystemBluetoothPopover {
         open: window.bluetoothMenuOpen
-        anchors.top: parent.top
-        anchors.topMargin: 64
+        y: window.desktopMode === "win11" ? (parent.height - height - 74) : 72
         anchors.right: parent.right
-        anchors.rightMargin: 18
-        onClosed: window.bluetoothMenuOpen = false
-    }
 
-    CalendarPopover {
-        open: window.calendarOpen
-        anchors.top: parent.top
-        anchors.topMargin: 64
-        anchors.right: parent.right
-        anchors.rightMargin: 18
-        onClosed: window.calendarOpen = false
-    }
+anchors.rightMargin: 18
+onClosed: window.bluetoothMenuOpen = false
+}
+CalendarPopover {
+open: window.calendarOpen
+y: window.desktopMode === "win11" ? (parent.height - height - 74) : 72
+anchors.right: parent.right
+anchors.rightMargin: 18
+onClosed: window.calendarOpen = false
+}
 
     Connections {
         target: notificationManager

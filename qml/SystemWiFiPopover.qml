@@ -298,8 +298,8 @@ Rectangle {
     Rectangle {
         visible: passwordDialogOpen
         anchors.fill: parent
-        radius: 20
-        color: "#F0181028"
+        radius: 24
+        color: "#EE130E24"
         z: 200
 
         ColumnLayout {
