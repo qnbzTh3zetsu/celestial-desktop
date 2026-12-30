@@ -197,7 +197,7 @@ Window {
                     Text {
                         text: packageInstaller.busy
                               ? "Package operation in progress"
-                              : "Raye Linux packages"
+                              : "Celestial OS packages"
                         color: "#81798F"
                         font.pixelSize: 10
                         leftPadding: 8
@@ -229,7 +229,7 @@ Window {
                             id: appSearch
                             Layout.fillWidth: true
                             Layout.preferredHeight: 44
-                            placeholderText: "Search Raye Linux applications"
+                            placeholderText: "Search Celestial OS applications"
                             color: "#F1ECFF"
                             placeholderTextColor: "#81798F"
                             background: Rectangle {
@@ -345,7 +345,7 @@ Window {
                                 visible: appSearch.text.length === 0
                                          || packageInstaller.searchResults.length === 0
                                 text: appSearch.text.length === 0
-                                      ? "Search the Raye Linux package catalog"
+                                      ? "Search the Celestial OS package catalog"
                                       : "No matching packages"
                                 color: "#81798F"
                             }

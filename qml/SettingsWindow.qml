@@ -331,7 +331,7 @@ font.pixelSize: 11
 font.bold: true
 }
 Text {
-text: "Raye Linux · Liquid Glass"
+text: "Celestial OS · Liquid Glass"
 color: "#938CA8"
 font.pixelSize: 10
 }
@@ -1363,7 +1363,7 @@ ColumnLayout {
 Layout.fillWidth: true
 spacing: 3
 Text { text: "Celestial Local User"; color: "#F3EFFF"; font.pixelSize: 16; font.bold: true }
-Text { text: "Administrator · Raye Linux Session"; color: "#93E7C4"; font.pixelSize: 12 }
+Text { text: "Administrator · Celestial OS Session"; color: "#93E7C4"; font.pixelSize: 12 }
 }
 }
 }
