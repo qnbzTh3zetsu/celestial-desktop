@@ -92,6 +92,7 @@ ApplicationWindow {
     minimumHeight: 600
 
     title: "Celestial Desktop"
+    Component.onCompleted: window.showFullScreen()
     color: "#090710"
 
     Keys.onEscapePressed: {
