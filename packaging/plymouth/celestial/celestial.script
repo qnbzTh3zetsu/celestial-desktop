@@ -4,23 +4,20 @@ Window.SetBackgroundBottomColor(0.019608, 0.015686, 0.039216);
 global.logo_image = Image("celestial-boot-logo.png");
 global.logo_sprite = Sprite(global.logo_image);
 
-global.spark1_img = Image.Text("✦", 0.58, 0.91, 0.77, 1.0, "Sans Bold 14");
-global.spark1 = Sprite(global.spark1_img);
-
-global.spark2_img = Image.Text("✧", 0.67, 0.55, 0.98, 1.0, "Sans Bold 12");
-global.spark2 = Sprite(global.spark2_img);
-
-global.bar_bg_img = Image.Text("━━━━━━━━━━━━━━━━━━━━━━", 0.20, 0.16, 0.32, 1.0, "Sans 13");
+global.bar_bg_img = Image("bar_bg.png");
 global.bar_bg = Sprite(global.bar_bg_img);
 
-global.bar_fg_img = Image.Text("━━━━━━━━━━━━━━━━━━━━━━", 0.58, 0.91, 0.77, 1.0, "Sans 13");
+global.bar_fg_img = Image("bar_fg.png");
 global.bar_fg = Sprite(global.bar_fg_img);
 
-global.status_img = Image.Text("Starting Celestial OS 1.0...", 0.80, 0.78, 0.90, 1.0, "Sans 10");
-global.status_sprite = Sprite(global.status_img);
+global.spark1_img = Image.Text("✦", 0.58, 0.91, 0.77, 1.0, "Sans Bold 13");
+global.spark1 = Sprite(global.spark1_img);
+
+global.spark2_img = Image.Text("✧", 0.67, 0.55, 0.98, 1.0, "Sans Bold 11");
+global.spark2 = Sprite(global.spark2_img);
 
 global.tick = 0;
-global.progress = 0.08;
+global.progress = 0.06;
 global.cached_w = -1;
 global.cached_h = -1;
 
@@ -30,15 +27,9 @@ fun update_scene() {
     if (width <= 0 || height <= 0) return;
 
     global.tick = global.tick + 1;
+    opacity = (global.tick < 28) ? (global.tick / 28.0) : (0.93 + 0.07 * Math.Sin(global.tick * 0.07));
 
-    # Smooth fade-in over first 30 frames + subtle cosmic pulse
-    if (global.tick < 30) {
-        opacity = global.tick / 30.0;
-    } else {
-        opacity = 0.92 + 0.08 * Math.Sin(global.tick * 0.07);
-    }
-
-    target_h = 220;
+    target_h = 230;
     orig_w = global.logo_image.GetWidth();
     orig_h = global.logo_image.GetHeight();
     if (orig_w <= 0 || orig_h <= 0) return;
@@ -61,7 +52,6 @@ fun update_scene() {
     global.logo_sprite.SetY(ly);
     global.logo_sprite.SetOpacity(opacity);
 
-    # Orbiting star sparkles around the C emblem
     cx = width / 2;
     cy = ly + target_h * 0.38;
     ang1 = global.tick * 0.045;
@@ -69,45 +59,31 @@ fun update_scene() {
     rx = target_w * 0.42;
     ry = target_h * 0.28;
 
-    global.spark1.SetX(Math.Int(cx + rx * Math.Cos(ang1) - 8));
-    global.spark1.SetY(Math.Int(cy + ry * Math.Sin(ang1) - 8));
+    global.spark1.SetX(Math.Int(cx + rx * Math.Cos(ang1) - 7));
+    global.spark1.SetY(Math.Int(cy + ry * Math.Sin(ang1) - 7));
     global.spark1.SetOpacity(0.55 + 0.45 * Math.Sin(global.tick * 0.11));
 
     global.spark2.SetX(Math.Int(cx + rx * 0.85 * Math.Cos(ang2) - 6));
     global.spark2.SetY(Math.Int(cy + ry * 0.85 * Math.Sin(ang2) - 6));
     global.spark2.SetOpacity(0.50 + 0.45 * Math.Cos(global.tick * 0.09));
 
-    # Smooth animated progress bar
     if (global.progress < 0.96) {
-        global.progress = global.progress + 0.0012;
+        global.progress = global.progress + 0.0014;
     }
     bw = global.bar_bg_img.GetWidth();
+    bh = global.bar_bg_img.GetHeight();
     bx = Math.Int((width - bw) / 2);
-    by = Math.Int(ly + target_h + 32);
+    by = Math.Int(ly + target_h + 36);
     global.bar_bg.SetX(bx);
     global.bar_bg.SetY(by);
+    global.bar_bg.SetOpacity(opacity);
 
-    fg_w = Math.Max(14, Math.Int(bw * global.progress));
-    global.bar_fg.SetImage(global.bar_fg_img.Crop(0, 0, fg_w, global.bar_fg_img.GetHeight()));
+    fg_w = Math.Max(8, Math.Int(bw * global.progress));
+    global.bar_fg.SetImage(global.bar_fg_img.Crop(0, 0, fg_w, bh));
     global.bar_fg.SetX(bx);
     global.bar_fg.SetY(by);
-
-    global.status_sprite.SetX(Math.Int((width - global.status_img.GetWidth()) / 2));
-    global.status_sprite.SetY(by + 28);
-    global.status_sprite.SetOpacity(opacity);
-}
-
-fun progress_cb(duration, prog) {
-    if (prog > global.progress) global.progress = prog;
-}
-
-fun message_cb(text) {
-    if (text != "") {
-        global.status_img = Image.Text(text, 0.80, 0.78, 0.90, 1.0, "Sans 10");
-        global.status_sprite.SetImage(global.status_img);
-    }
+    global.bar_fg.SetOpacity(opacity);
 }
 
 Plymouth.SetRefreshFunction(update_scene);
-Plymouth.SetBootProgressFunction(progress_cb);
-Plymouth.SetMessageFunction(message_cb);
+Plymouth.SetBootProgressFunction(fun(d, p) { if (p > global.progress) global.progress = p; });
