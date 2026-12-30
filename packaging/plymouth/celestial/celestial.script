@@ -1,36 +1,113 @@
 Window.SetBackgroundTopColor(0.035294, 0.027451, 0.062745);
-Window.SetBackgroundBottomColor(0.035294, 0.027451, 0.062745);
+Window.SetBackgroundBottomColor(0.019608, 0.015686, 0.039216);
 
-global.logo_image = Image("celestial-galaxy-emblem.png");
+global.logo_image = Image("celestial-boot-logo.png");
 global.logo_sprite = Sprite(global.logo_image);
-global.previous_width = -1;
-global.previous_height = -1;
 
-fun refresh() {
+global.spark1_img = Image.Text("✦", 0.58, 0.91, 0.77, 1.0, "Sans Bold 14");
+global.spark1 = Sprite(global.spark1_img);
+
+global.spark2_img = Image.Text("✧", 0.67, 0.55, 0.98, 1.0, "Sans Bold 12");
+global.spark2 = Sprite(global.spark2_img);
+
+global.bar_bg_img = Image.Text("━━━━━━━━━━━━━━━━━━━━━━", 0.20, 0.16, 0.32, 1.0, "Sans 13");
+global.bar_bg = Sprite(global.bar_bg_img);
+
+global.bar_fg_img = Image.Text("━━━━━━━━━━━━━━━━━━━━━━", 0.58, 0.91, 0.77, 1.0, "Sans 13");
+global.bar_fg = Sprite(global.bar_fg_img);
+
+global.status_img = Image.Text("Starting Celestial OS 1.0...", 0.80, 0.78, 0.90, 1.0, "Sans 10");
+global.status_sprite = Sprite(global.status_img);
+
+global.tick = 0;
+global.progress = 0.08;
+global.cached_w = -1;
+global.cached_h = -1;
+
+fun update_scene() {
     width = Window.GetWidth();
     height = Window.GetHeight();
-    if (width <= 0 || height <= 0)
-        return;
-    if (width == global.previous_width && height == global.previous_height)
-        return;
+    if (width <= 0 || height <= 0) return;
 
-    global.previous_width = width;
-    global.previous_height = height;
+    global.tick = global.tick + 1;
 
-    max_width = width * 0.72;
-    max_height = height * 0.72;
-    scale = Math.Min(
-        max_width / global.logo_image.GetWidth(),
-        max_height / global.logo_image.GetHeight()
-    );
-    image_width = Math.Int(global.logo_image.GetWidth() * scale);
-    image_height = Math.Int(global.logo_image.GetHeight() * scale);
+    # Smooth fade-in over first 30 frames + subtle cosmic pulse
+    if (global.tick < 30) {
+        opacity = global.tick / 30.0;
+    } else {
+        opacity = 0.92 + 0.08 * Math.Sin(global.tick * 0.07);
+    }
 
-    global.logo_sprite.SetImage(
-        global.logo_image.Scale(image_width, image_height)
-    );
-    global.logo_sprite.SetX(Math.Int((width - image_width) / 2));
-    global.logo_sprite.SetY(Math.Int((height - image_height) / 2));
+    target_h = 220;
+    orig_w = global.logo_image.GetWidth();
+    orig_h = global.logo_image.GetHeight();
+    if (orig_w <= 0 || orig_h <= 0) return;
+
+    target_w = Math.Int(orig_w * (target_h / orig_h));
+    if (target_w > width * 0.65) {
+        target_w = Math.Int(width * 0.65);
+        target_h = Math.Int(orig_h * (target_w / orig_w));
+    }
+
+    lx = Math.Int((width - target_w) / 2);
+    ly = Math.Int(height * 0.30);
+
+    if (width != global.cached_w || height != global.cached_h) {
+        global.cached_w = width;
+        global.cached_h = height;
+        global.logo_sprite.SetImage(global.logo_image.Scale(target_w, target_h));
+    }
+    global.logo_sprite.SetX(lx);
+    global.logo_sprite.SetY(ly);
+    global.logo_sprite.SetOpacity(opacity);
+
+    # Orbiting star sparkles around the C emblem
+    cx = width / 2;
+    cy = ly + target_h * 0.38;
+    ang1 = global.tick * 0.045;
+    ang2 = ang1 + 3.14159;
+    rx = target_w * 0.42;
+    ry = target_h * 0.28;
+
+    global.spark1.SetX(Math.Int(cx + rx * Math.Cos(ang1) - 8));
+    global.spark1.SetY(Math.Int(cy + ry * Math.Sin(ang1) - 8));
+    global.spark1.SetOpacity(0.55 + 0.45 * Math.Sin(global.tick * 0.11));
+
+    global.spark2.SetX(Math.Int(cx + rx * 0.85 * Math.Cos(ang2) - 6));
+    global.spark2.SetY(Math.Int(cy + ry * 0.85 * Math.Sin(ang2) - 6));
+    global.spark2.SetOpacity(0.50 + 0.45 * Math.Cos(global.tick * 0.09));
+
+    # Smooth animated progress bar
+    if (global.progress < 0.96) {
+        global.progress = global.progress + 0.0012;
+    }
+    bw = global.bar_bg_img.GetWidth();
+    bx = Math.Int((width - bw) / 2);
+    by = Math.Int(ly + target_h + 32);
+    global.bar_bg.SetX(bx);
+    global.bar_bg.SetY(by);
+
+    fg_w = Math.Max(14, Math.Int(bw * global.progress));
+    global.bar_fg.SetImage(global.bar_fg_img.Crop(0, 0, fg_w, global.bar_fg_img.GetHeight()));
+    global.bar_fg.SetX(bx);
+    global.bar_fg.SetY(by);
+
+    global.status_sprite.SetX(Math.Int((width - global.status_img.GetWidth()) / 2));
+    global.status_sprite.SetY(by + 28);
+    global.status_sprite.SetOpacity(opacity);
 }
 
-Plymouth.SetRefreshFunction(refresh);
+fun progress_cb(duration, prog) {
+    if (prog > global.progress) global.progress = prog;
+}
+
+fun message_cb(text) {
+    if (text != "") {
+        global.status_img = Image.Text(text, 0.80, 0.78, 0.90, 1.0, "Sans 10");
+        global.status_sprite.SetImage(global.status_img);
+    }
+}
+
+Plymouth.SetRefreshFunction(update_scene);
+Plymouth.SetBootProgressFunction(progress_cb);
+Plymouth.SetMessageFunction(message_cb);
