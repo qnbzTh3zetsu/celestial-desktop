@@ -204,6 +204,22 @@ Rectangle {
                             appLauncher.launchRayeStore()
                         }
                     }
+                    MenuSeparator {}
+                    MenuItem {
+                        text: "Install Celestial OS 1.0"
+                        onTriggered: {
+                            celestialInstallerWindow.resetInstaller()
+                            celestialInstallerWindow.show()
+                            celestialInstallerWindow.raise()
+                            celestialInstallerWindow.requestActivate()
+                        }
+                    }
+                    MenuItem {
+                        text: "Switch to Windows 11 Mode"
+                        onTriggered: {
+                            appLauncher.launchCommand("/usr/local/bin/celestial-switch-mode win11")
+                        }
+                    }
                 }
             }
 
