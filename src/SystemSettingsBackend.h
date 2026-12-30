@@ -8,6 +8,7 @@ class SystemSettingsBackend : public QObject
 {
     Q_OBJECT
 
+    Q_PROPERTY(QString desktopMode READ desktopMode WRITE setDesktopMode NOTIFY desktopModeChanged)
     Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged)
     Q_PROPERTY(QString langCode READ langCode WRITE setLangCode NOTIFY langCodeChanged)
     Q_PROPERTY(QString countryTimezone READ countryTimezone WRITE setCountryTimezone NOTIFY countryTimezoneChanged)
@@ -23,6 +24,9 @@ class SystemSettingsBackend : public QObject
 
 public:
     explicit SystemSettingsBackend(QObject *parent = nullptr);
+
+    QString desktopMode() const;
+    void setDesktopMode(const QString &mode);
 
     QString themeMode() const;
     void setThemeMode(const QString &mode);
@@ -61,6 +65,7 @@ public:
     Q_INVOKABLE void refreshHardware();
 
 signals:
+    void desktopModeChanged();
     void themeModeChanged();
     void langCodeChanged();
     void countryTimezoneChanged();
@@ -70,6 +75,7 @@ signals:
 
 private:
     QSettings m_settings;
+    QString m_desktopMode;
     QString m_themeMode;
     QString m_langCode;
     QString m_countryTimezone;

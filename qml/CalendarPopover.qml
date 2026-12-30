@@ -6,6 +6,8 @@ Rectangle {
     id: panel
 
     property bool open: false
+    property string desktopMode: "macos"
+    readonly property bool isWin11: desktopMode === "win11"
     property var currentTime: new Date()
     property var selectedDate: new Date()
     property var monthAnchor: new Date(currentTime.getFullYear(),
@@ -21,10 +23,10 @@ Rectangle {
     visible: open
     width: 410
     height: 640
-    radius: 24
-    color: "#EE130E24"
+    radius: panel.isWin11 ? 8 : 24
+    color: panel.isWin11 ? "#F4242424" : "#EE130E24"
     border.width: 1
-    border.color: "#88A78BFA"
+    border.color: panel.isWin11 ? "#424242" : "#88A78BFA"
     z: 110
 
     opacity: open ? 1 : 0

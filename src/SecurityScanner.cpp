@@ -2,37 +2,22 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QPointer>
 
 SecurityScanner::SecurityScanner(QObject *parent)
     : QObject(parent)
 {
-    m_available =
-        QFileInfo("/usr/bin/clamscan").isExecutable();
+    m_available = QFileInfo("/usr/bin/clamscan").isExecutable();
 
     m_status = m_available
         ? "ClamAV is available for on-demand scanning."
         : "ClamAV is not installed. No scan engine is available.";
 }
 
-bool SecurityScanner::available() const
-{
-    return m_available;
-}
-
-bool SecurityScanner::busy() const
-{
-    return m_busy;
-}
-
-QString SecurityScanner::status() const
-{
-    return m_status;
-}
-
-QString SecurityScanner::result() const
-{
-    return m_result;
-}
+bool SecurityScanner::available() const { return m_available; }
+bool SecurityScanner::busy() const { return m_busy; }
+QString SecurityScanner::status() const { return m_status; }
+QString SecurityScanner::result() const { return m_result; }
 
 void SecurityScanner::scanPath(const QString &path)
 {
@@ -48,7 +33,6 @@ void SecurityScanner::scanPath(const QString &path)
     }
 
     QFileInfo info(path);
-
     if (!info.exists()) {
         m_status = "Cannot scan: the selected path does not exist.";
         m_result = "Failed — invalid path";
@@ -65,6 +49,7 @@ void SecurityScanner::scanPath(const QString &path)
     emit resultChanged();
 
     m_process = new QProcess(this);
+    QPointer<QProcess> proc(m_process);
     m_process->setProgram("/usr/bin/clamscan");
     m_process->setArguments({
         "--infected",
@@ -73,41 +58,44 @@ void SecurityScanner::scanPath(const QString &path)
         info.absoluteFilePath()
     });
 
-    connect(
-        m_process,
-        qOverload<int, QProcess::ExitStatus>(
-            &QProcess::finished
-        ),
-        this,
-        [this](int exitCode, QProcess::ExitStatus exitStatus) {
-            const QString output =
-                QString::fromLocal8Bit(
-                    m_process->readAllStandardOutput()
-                ).trimmed();
+    connect(m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+            [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+        const QString output = proc
+            ? QString::fromLocal8Bit(proc->readAllStandardOutput()).trimmed()
+            : QString();
 
-            if (exitStatus != QProcess::NormalExit) {
-                m_result = "Failed — scanner process terminated";
-            } else if (exitCode == 0) {
-                m_result = "Clean — no threats reported";
-            } else if (exitCode == 1) {
-                m_result = "Suspicious — detection reported";
-            } else {
-                m_result = "Failed — scan engine error";
-            }
-
-            m_status = output.isEmpty()
-                ? m_result
-                : output.right(600);
-            m_busy = false;
-
-            emit busyChanged();
-            emit statusChanged();
-            emit resultChanged();
-
-            m_process->deleteLater();
-            m_process = nullptr;
+        if (exitStatus != QProcess::NormalExit) {
+            m_result = "Failed — scanner process terminated";
+        } else if (exitCode == 0) {
+            m_result = "Clean — no threats reported";
+        } else if (exitCode == 1) {
+            m_result = "Suspicious — detection reported";
+        } else {
+            m_result = "Failed — scan engine error";
         }
-    );
+
+        m_status = output.isEmpty() ? m_result : output.right(600);
+        m_busy = false;
+
+        emit busyChanged();
+        emit statusChanged();
+        emit resultChanged();
+
+        if (m_process == proc) m_process = nullptr;
+        if (proc) proc->deleteLater();
+    });
+
+    connect(m_process, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        m_busy = false;
+        m_result = "Failed — could not launch ClamAV";
+        m_status = proc ? proc->errorString() : m_result;
+        emit busyChanged();
+        emit statusChanged();
+        emit resultChanged();
+        if (m_process == proc) m_process = nullptr;
+        if (proc) proc->deleteLater();
+    });
 
     m_process->start();
 }

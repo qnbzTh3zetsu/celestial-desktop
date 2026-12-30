@@ -256,6 +256,19 @@ QStringList()
 );
 }
 });
+connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+    if (error != QProcess::FailedToStart) return;
+    const QString errStr = m_process ? m_process->errorString() : QStringLiteral("Unknown launch error");
+    if (m_process) { m_process->deleteLater(); m_process = nullptr; }
+    setFailure(
+        QStringLiteral("ERR_PKEXEC_START_0x03"),
+        QStringLiteral("Failed to launch pkexec installer backend: %1").arg(errStr),
+        QStringList()
+            << QStringLiteral("1. Ensure PolicyKit (pkexec) is installed and running in the live environment.")
+            << QStringLiteral("2. Try launching the installer from a terminal session.")
+    );
+});
+
 QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
 env.insert(QStringLiteral("CELESTIAL_INSTALL_PASSWORD"), password);
 m_process->setProcessEnvironment(env);

@@ -1,8 +1,9 @@
 #include "SystemUpdateManager.h"
 
 #include <QDateTime>
-#include <QVariantMap>
+#include <QPointer>
 #include <QStringList>
+#include <QVariantMap>
 
 SystemUpdateManager::SystemUpdateManager(QObject *parent)
     : QObject(parent)
@@ -10,30 +11,11 @@ SystemUpdateManager::SystemUpdateManager(QObject *parent)
     refreshAvailable();
 }
 
-bool SystemUpdateManager::busy() const
-{
-    return m_busy;
-}
-
-bool SystemUpdateManager::checking() const
-{
-    return m_checking;
-}
-
-QString SystemUpdateManager::status() const
-{
-    return m_status;
-}
-
-QVariantList SystemUpdateManager::updates() const
-{
-    return m_updates;
-}
-
-QString SystemUpdateManager::lastChecked() const
-{
-    return m_lastChecked;
-}
+bool SystemUpdateManager::busy() const { return m_busy; }
+bool SystemUpdateManager::checking() const { return m_checking; }
+QString SystemUpdateManager::status() const { return m_status; }
+QVariantList SystemUpdateManager::updates() const { return m_updates; }
+QString SystemUpdateManager::lastChecked() const { return m_lastChecked; }
 
 void SystemUpdateManager::setBusy(bool busy)
 {
@@ -52,9 +34,7 @@ void SystemUpdateManager::parseAvailable(const QString &output)
         if (!line.contains("]"))
             continue;
 
-        const QStringList fields =
-            line.split(' ', Qt::SkipEmptyParts);
-
+        const QStringList fields = line.split(' ', Qt::SkipEmptyParts);
         if (fields.size() < 2)
             continue;
 
@@ -83,57 +63,48 @@ void SystemUpdateManager::refreshAvailable()
     emit statusChanged();
 
     m_process = new QProcess(this);
+    QPointer<QProcess> proc(m_process);
     m_process->setProgram("/usr/bin/apt");
-    m_process->setArguments({ "list", "--upgradable" });
+    m_process->setArguments({"list", "--upgradable"});
 
-    connect(
-        m_process,
-        &QProcess::readyReadStandardOutput,
-        this,
-        [this]() {
-            parseAvailable(
-                QString::fromLocal8Bit(
-                    m_process->readAllStandardOutput()
-                )
-            );
+    connect(m_process, &QProcess::readyReadStandardOutput, this, [this, proc]() {
+        if (!proc) return;
+        parseAvailable(QString::fromLocal8Bit(proc->readAllStandardOutput()));
+    });
+
+    connect(m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+            [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+        m_checking = false;
+        setBusy(false);
+
+        const bool ok = (exitStatus == QProcess::NormalExit && exitCode == 0);
+        if (ok) {
+            m_status = m_updates.isEmpty()
+                ? "Your system is up to date."
+                : QString::number(m_updates.size()) + " package update(s) available.";
+        } else {
+            m_status = "Could not read the package update cache.";
         }
-    );
 
-    connect(
-        m_process,
-        qOverload<int, QProcess::ExitStatus>(
-            &QProcess::finished
-        ),
-        this,
-        [this](int exitCode, QProcess::ExitStatus exitStatus) {
-            QProcess *finishedProcess = m_process;
-            setBusy(false);
-            m_checking = false;
+        m_lastChecked = QDateTime::currentDateTime().toString("MMM d, yyyy  h:mm AP");
+        emit lastCheckedChanged();
+        emit statusChanged();
+        emit operationFinished(ok, m_status);
 
-            if (exitStatus == QProcess::NormalExit && exitCode == 0) {
-                m_status = m_updates.isEmpty()
-                    ? "Your system is up to date."
-                    : QString::number(m_updates.size())
-                      + " package update(s) available.";
-            } else {
-                m_status = "Could not read the package update cache.";
-            }
+        if (m_process == proc) m_process = nullptr;
+        if (proc) proc->deleteLater();
+    });
 
-            m_lastChecked =
-                QDateTime::currentDateTime().toString(
-                    "MMM d, yyyy  h:mm AP"
-                );
-            emit lastCheckedChanged();
-            emit statusChanged();
-            emit busyChanged();
-            emit operationFinished(
-                exitStatus == QProcess::NormalExit && exitCode == 0,
-                m_status
-            );
-            m_process->deleteLater();
-            m_process = nullptr;
-        }
-    );
+    connect(m_process, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        m_checking = false;
+        setBusy(false);
+        m_status = proc ? ("Could not start apt: " + proc->errorString()) : "Could not start apt.";
+        emit statusChanged();
+        emit operationFinished(false, m_status);
+        if (m_process == proc) m_process = nullptr;
+        if (proc) proc->deleteLater();
+    });
 
     m_process->start();
 }
@@ -145,79 +116,61 @@ void SystemUpdateManager::checkForUpdates()
 
     setBusy(true);
     m_checking = true;
-    m_status =
-        "Authorization is required to refresh package information.";
+    m_status = "Authorization is required to refresh package information.";
     emit statusChanged();
 
     m_process = new QProcess(this);
+    QPointer<QProcess> proc(m_process);
     m_process->setProgram("/usr/bin/pkexec");
-    m_process->setArguments({
-        "/usr/bin/apt",
-        "update"
+    m_process->setArguments({"/usr/bin/apt", "update"});
+
+    connect(m_process, &QProcess::readyReadStandardOutput, this, [this, proc]() {
+        if (!proc) return;
+        const QString text = QString::fromLocal8Bit(proc->readAllStandardOutput()).trimmed();
+        if (!text.isEmpty()) {
+            m_status = text.right(400);
+            emit statusChanged();
+        }
     });
 
-    connect(
-        m_process,
-        &QProcess::readyReadStandardOutput,
-        this,
-        [this]() {
-            const QString text =
-                QString::fromLocal8Bit(
-                    m_process->readAllStandardOutput()
-                ).trimmed();
-
-            if (!text.isEmpty()) {
-                m_status = text.right(400);
-                emit statusChanged();
-            }
+    connect(m_process, &QProcess::readyReadStandardError, this, [this, proc]() {
+        if (!proc) return;
+        const QString text = QString::fromLocal8Bit(proc->readAllStandardError()).trimmed();
+        if (!text.isEmpty()) {
+            m_status = text.right(400);
+            emit statusChanged();
         }
-    );
+    });
 
-    connect(
-        m_process,
-        &QProcess::readyReadStandardError,
-        this,
-        [this]() {
-            const QString text =
-                QString::fromLocal8Bit(
-                    m_process->readAllStandardError()
-                ).trimmed();
+    connect(m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+            [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+        m_checking = false;
+        setBusy(false);
 
-            if (!text.isEmpty()) {
-                m_status = text.right(400);
-                emit statusChanged();
-            }
+        if (m_process == proc) m_process = nullptr;
+        if (proc) proc->deleteLater();
+
+        if (exitStatus == QProcess::NormalExit && exitCode == 0) {
+            m_status = "Package information refreshed successfully.";
+            emit statusChanged();
+            refreshAvailable();
+        } else {
+            m_status = "Update check was cancelled or failed.";
+            emit statusChanged();
+            emit operationFinished(false, m_status);
         }
-    );
+    });
 
-    connect(
-        m_process,
-        qOverload<int, QProcess::ExitStatus>(
-            &QProcess::finished
-        ),
-        this,
-        [this](int exitCode, QProcess::ExitStatus exitStatus) {
-            QProcess *finishedProcess = m_process;
-            setBusy(false);
-            m_checking = false;
-
-            if (exitStatus == QProcess::NormalExit && exitCode == 0) {
-                m_status =
-                    "Package information refreshed successfully.";
-                refreshAvailable();
-            } else {
-                m_status =
-                    "Update check was cancelled or failed.";
-                emit statusChanged();
-                emit busyChanged();
-                emit operationFinished(false, m_status);
-            }
-
-            finishedProcess->deleteLater();
-            if (m_process == finishedProcess)
-                m_process = nullptr;
-        }
-    );
+    connect(m_process, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        m_checking = false;
+        setBusy(false);
+        m_status = proc ? ("Could not launch update check: " + proc->errorString()) : "Could not launch update check.";
+        emit statusChanged();
+        emit operationFinished(false, m_status);
+        if (m_process == proc) m_process = nullptr;
+        if (proc) proc->deleteLater();
+    });
 
     m_process->start();
 }
@@ -228,110 +181,81 @@ void SystemUpdateManager::downloadUpdates()
         return;
 
     setBusy(true);
-    m_status =
-        "Authorization is required to download system updates.";
+    m_status = "Authorization is required to download system updates.";
     emit statusChanged();
 
     m_process = new QProcess(this);
+    QPointer<QProcess> proc(m_process);
     m_process->setProgram("/usr/bin/pkexec");
-    m_process->setArguments({
-        "/usr/bin/apt",
-        "dist-upgrade",
-        "--download-only",
-        "-y"
+    m_process->setArguments({"/usr/bin/apt", "dist-upgrade", "--download-only", "-y"});
+
+    connect(m_process, &QProcess::readyReadStandardOutput, this, [this, proc]() {
+        if (!proc) return;
+        m_status = QString::fromLocal8Bit(proc->readAllStandardOutput()).trimmed().right(400);
+        emit statusChanged();
     });
 
-    connect(
-        m_process,
-        &QProcess::readyReadStandardOutput,
-        this,
-        [this]() {
-            m_status = QString::fromLocal8Bit(
-                m_process->readAllStandardOutput()
-            ).trimmed().right(400);
-            emit statusChanged();
-        }
-    );
+    connect(m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+            [this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+        const bool success = (exitStatus == QProcess::NormalExit && exitCode == 0);
+        m_status = success
+            ? "Updates downloaded successfully."
 
-    connect(
-        m_process,
-        qOverload<int, QProcess::ExitStatus>(
-            &QProcess::finished
-        ),
-        this,
-        [this](int exitCode, QProcess::ExitStatus exitStatus) {
-            QProcess *finishedProcess = m_process;
-            const bool success =
-                exitStatus == QProcess::NormalExit && exitCode == 0;
-            m_status = success
-                ? "Updates downloaded successfully."
-                : "Update download was cancelled or failed.";
-            setBusy(false);
-            emit statusChanged();
-            emit busyChanged();
-            emit operationFinished(success, m_status);
-            finishedProcess->deleteLater();
-            if (m_process == finishedProcess)
-                m_process = nullptr;
-        }
-    );
-
-    m_process->start();
+: "Update download was cancelled or failed.";
+setBusy(false);
+emit statusChanged();
+emit operationFinished(success, m_status);
+if (m_process == proc) m_process = nullptr;
+if (proc) proc->deleteLater();
+});
+connect(m_process, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+if (error != QProcess::FailedToStart) return;
+setBusy(false);
+m_status = proc ? ("Could not start update download: " + proc->errorString()) : "Could not start update download.";
+emit statusChanged();
+emit operationFinished(false, m_status);
+if (m_process == proc) m_process = nullptr;
+if (proc) proc->deleteLater();
+});
+m_process->start();
 }
-
 void SystemUpdateManager::installUpdates()
 {
-    if (m_busy)
-        return;
-
-    setBusy(true);
-    m_status =
-        "Authorization is required to install system updates.";
-    emit statusChanged();
-
-    m_process = new QProcess(this);
-    m_process->setProgram("/usr/bin/pkexec");
-    m_process->setArguments({
-        "/usr/bin/apt",
-        "dist-upgrade",
-        "-y"
-    });
-
-    connect(
-        m_process,
-        &QProcess::readyReadStandardOutput,
-        this,
-        [this]() {
-            m_status = QString::fromLocal8Bit(
-                m_process->readAllStandardOutput()
-            ).trimmed().right(400);
-            emit statusChanged();
-        }
-    );
-
-    connect(
-        m_process,
-        qOverload<int, QProcess::ExitStatus>(
-            &QProcess::finished
-        ),
-        this,
-        [this](int exitCode, QProcess::ExitStatus exitStatus) {
-            QProcess *finishedProcess = m_process;
-            const bool success =
-                exitStatus == QProcess::NormalExit && exitCode == 0;
-            m_status = success
-                ? "Updates installed successfully. A reboot may be required."
-                : "Update installation was cancelled or failed.";
-            setBusy(false);
-            emit statusChanged();
-            emit busyChanged();
-            emit operationFinished(success, m_status);
-            refreshAvailable();
-            finishedProcess->deleteLater();
-            if (m_process == finishedProcess)
-                m_process = nullptr;
-        }
-    );
-
-    m_process->start();
+if (m_busy)
+return;
+setBusy(true);
+m_status = "Authorization is required to install system updates.";
+emit statusChanged();
+m_process = new QProcess(this);
+QPointer<QProcess> proc(m_process);
+m_process->setProgram("/usr/bin/pkexec");
+m_process->setArguments({"/usr/bin/apt", "dist-upgrade", "-y"});
+connect(m_process, &QProcess::readyReadStandardOutput, this, [this, proc]() {
+if (!proc) return;
+m_status = QString::fromLocal8Bit(proc->readAllStandardOutput()).trimmed().right(400);
+emit statusChanged();
+});
+connect(m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+[this, proc](int exitCode, QProcess::ExitStatus exitStatus) {
+const bool success = (exitStatus == QProcess::NormalExit && exitCode == 0);
+m_status = success
+? "Updates installed successfully. A reboot may be required."
+: "Update installation was cancelled or failed.";
+setBusy(false);
+emit statusChanged();
+emit operationFinished(success, m_status);
+if (m_process == proc) m_process = nullptr;
+if (proc) proc->deleteLater();
+refreshAvailable();
+});
+connect(m_process, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError error) {
+if (error != QProcess::FailedToStart) return;
+setBusy(false);
+m_status = proc ? ("Could not start update install: " + proc->errorString()) : "Could not start update install.";
+emit statusChanged();
+emit operationFinished(false, m_status);
+if (m_process == proc) m_process = nullptr;
+if (proc) proc->deleteLater();
+});
+m_process->start();
 }

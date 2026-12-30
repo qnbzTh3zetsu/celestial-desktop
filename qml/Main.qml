@@ -7,7 +7,10 @@ ApplicationWindow {
     id: window
 
     property string selectedApp: "None"
-    property string desktopMode: "macos"
+    property string desktopMode: systemSettingsBackend.desktopMode
+    readonly property bool isWin11: desktopMode === "win11"
+    onDesktopModeChanged: { if (systemSettingsBackend.desktopMode !== desktopMode) systemSettingsBackend.desktopMode = desktopMode }
+    Connections { target: systemSettingsBackend; function onDesktopModeChanged() { window.desktopMode = systemSettingsBackend.desktopMode } }
     property string selectedWifiSSID: ""
     property bool wifiMenuOpen: false
     property bool bluetoothMenuOpen: false
@@ -455,7 +458,7 @@ Rectangle {
             height: isWin11 ? 64 : 92
             radius: isWin11 ? 0 : 24
             anchors.centerIn: parent
-            color: isWin11 ? "#E8141026" : "#D52A1C3C"
+            color: isWin11 ? "#EE202020" : "#D52A1C3C"
             border.width: 1
             border.color: "#88C4A7E8"
 
@@ -994,6 +997,7 @@ Rectangle {
     }
 
     SystemWiFiPopover {
+        desktopMode: window.desktopMode
         open: window.wifiMenuOpen
         y: window.desktopMode === "win11" ? (parent.height - height - 74) : 72
         anchors.right: parent.right
@@ -1002,6 +1006,7 @@ Rectangle {
     }
 
     SystemBluetoothPopover {
+        desktopMode: window.desktopMode
         open: window.bluetoothMenuOpen
         y: window.desktopMode === "win11" ? (parent.height - height - 74) : 72
         anchors.right: parent.right
@@ -1010,6 +1015,7 @@ anchors.rightMargin: 18
 onClosed: window.bluetoothMenuOpen = false
 }
 CalendarPopover {
+        desktopMode: window.desktopMode
 open: window.calendarOpen
 y: window.desktopMode === "win11" ? (parent.height - height - 74) : 72
 anchors.right: parent.right
@@ -1030,6 +1036,7 @@ onClosed: window.calendarOpen = false
     }
 
     NotificationCenter {
+        desktopMode: window.desktopMode
         open: window.notificationOpen
         anchors.top: parent.top
         anchors.topMargin: 64

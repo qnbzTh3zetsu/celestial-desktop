@@ -6,6 +6,8 @@ Rectangle {
     id: panel
 
     property bool open: false
+    property string desktopMode: "macos"
+    readonly property bool isWin11: desktopMode === "win11"
     property bool nearbyBoxOpen: false
     property bool pairingConfirmationOpen: false
     property bool forgetConfirmationOpen: false
