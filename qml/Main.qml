@@ -18,6 +18,7 @@ ApplicationWindow {
 
     function allAppsModel() {
         var apps = [
+            { name: "Install Celestial OS", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-settings.svg", subtitle: "Install Celestial OS 1.0 to Disk", category: "System" },
             { name: "Files", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-files.svg", subtitle: "File Manager", category: "System" },
             { name: "Firefox", icon: "firefox", subtitle: "Firefox Browser", category: "Internet" },
             { name: "Terminal", icon: "qrc:/qt/qml/Celestial/qml/icons/celestial-terminal.svg", subtitle: "Konsole", category: "System" },
@@ -83,8 +84,10 @@ ApplicationWindow {
     }
 
     visible: true
-    width: 1200
-    height: 750
+    visibility: Window.FullScreen
+    flags: Qt.FramelessWindowHint | Qt.WindowStaysOnBottomHint
+    width: Screen.width
+    height: Screen.height
     minimumWidth: 900
     minimumHeight: 600
 
