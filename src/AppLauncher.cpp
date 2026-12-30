@@ -4,6 +4,7 @@
 #include <QProcess>
 #include <QHash>
 #include <QDir>
+#include <QFile>
 #include <QDBusInterface>
 #include <QDBusReply>
 #include <QDebug>
@@ -15,7 +16,9 @@ AppLauncher::AppLauncher(QObject *parent)
 bool AppLauncher::launch(const QString &appName)
 {
     if (appName == "Browser") {
-        return QProcess::startDetached("google-chrome", {});
+        if (QFile::exists("/usr/bin/google-chrome"))
+            return QProcess::startDetached("google-chrome", {});
+        return QProcess::startDetached("firefox", {});
     }
 
     static const QHash<QString, QString> applications = {
@@ -89,4 +92,11 @@ bool AppLauncher::launchRayeStoreAppstream()
         qWarning() << "[Celestial] Failed to launch Raye Store AppStream URI";
 
     return launched;
+}
+
+bool AppLauncher::launchCommand(const QString &command)
+{
+    if (command.trimmed().isEmpty())
+        return false;
+    return QProcess::startDetached("/bin/sh", { "-c", command });
 }

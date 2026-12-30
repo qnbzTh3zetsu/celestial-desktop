@@ -378,7 +378,7 @@ void SystemMonitor::updateProcesses(double elapsedSeconds)
             applicationName = "Celestial Desktop";
             iconName = "computer";
         } else if (lowerName.startsWith("raye-community")) {
-            applicationName = "Raye Community";
+            applicationName = "Celestial Community";
             iconName = "applications-internet";
         }
 
